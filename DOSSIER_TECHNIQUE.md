@@ -16,7 +16,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - Sauvegarde locale en JSON pour la progression.
 - Réglages communs dans `Directory.Build.props` : nullabilité, analyseurs .NET recommandés, avertissements traités comme des erreurs, audit de sécurité des paquets NuGet.
 - Version du SDK fixée dans `global.json` pour que la compilation soit identique sur tous les postes.
-- Intégration continue GitHub Actions (compilation et tests à chaque push) et Dependabot pour les mises à jour.
+- Intégration continue GitHub Actions à chaque push et pull request : sous Windows, compilation, vérification de la mise en forme (`dotnet format`, règles dans `.editorconfig`), tests et couverture du Core (85 % des lignes au minimum) ; sous Linux, tests du Core. Les actions sont épinglées par empreinte (SHA) et Dependabot propose les mises à jour.
 
 ## Structure de la solution
 
@@ -29,7 +29,29 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
   - `Progression` : score, XP, niveaux, badges et étoiles.
   - `DepotProgression` : lecture et écriture de la sauvegarde.
   - `Correcteur` et `LecteurNombre` : correction des réponses et lecture des saisies.
+  - `JeuSnake` : règles du mini-jeu secret (déplacement, collisions, pommes, score).
+  - `MessagesJeu` et `MiseAEchelle` : textes affichés après une réponse et échelle du dessin.
+  - `JournalErreurs` : journal des erreurs imprévues, de taille bornée.
 - `tests/Geometrie.Core.Tests/` : tests automatisés du Core.
+
+## Interface : code-behind plutôt que MVVM
+
+Les fenêtres WPF sont écrites en code-behind : chaque bouton a un gestionnaire d'événement dans `MainWindow.xaml.cs`, qui lit les champs, appelle le Core et affiche le résultat. Je n'ai pas utilisé le modèle MVVM (ViewModel, commandes, liaisons de données), et c'est un choix assumé :
+
+- l'application n'a qu'un écran principal et deux petites fenêtres : MVVM ajouterait des ViewModels, des commandes `ICommand` et des notifications `INotifyPropertyChanged` pour très peu d'écrans ;
+- le dessin des formes et du Snake se fait en créant des éléments sur un `Canvas`, ce qui se prête mal aux liaisons de données sans écrire de contrôles personnalisés ;
+- l'intérêt principal de MVVM, tester la logique sans l'interface, est déjà obtenu autrement : tout ce qui décide d'un résultat (formules, correction, score, badges, aventure, règles du Snake, messages, échelle du dessin, sauvegarde, journal) est dans `Geometrie.Core` et couvert par les tests.
+
+Limite : le code-behind lui-même n'a pas de test automatique, il se vérifie en lançant l'application. Si l'application grandissait (plusieurs écrans, réglages, profils d'élèves), passer à MVVM serait la suite logique.
+
+### Noms des propriétés des formes
+
+Les formes gardent les noms de la première version du projet. Pour les lire :
+
+- `UneValeur` : la dimension principale, c'est-à-dire le côté du carré, la longueur du rectangle, le rayon du cercle, la base du triangle ou le grand rayon de l'ellipse ;
+- `Largeur` : la largeur du rectangle ;
+- `C1` et `C2` : les deux autres côtés du triangle (gauche et droit), `Haut` : sa hauteur ;
+- `PR` : le petit rayon de l'ellipse.
 
 ## Formules utilisées
 
@@ -50,7 +72,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - Le petit rayon d'une ellipse ne peut pas dépasser le grand rayon.
 - Les réponses sont comparées avec une tolérance de `0,01`. Pour le cercle et l'ellipse, une réponse calculée avec π ≈ 3,14 est aussi acceptée, puisque c'est la valeur apprise en classe.
 - Les erreurs sont affichées dans la zone de résultat, sans message technique.
-- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale.
+- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale. Le journal est mis de côté (`erreurs.ancien.log`) quand il dépasse 256 Ko, et après 3 erreurs dans la même séance l'application se ferme proprement au lieu d'enchaîner les messages.
 
 ## Sauvegarde
 
@@ -60,7 +82,8 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 - Si le fichier est abîmé, une copie `progression.abimee-<date>.json` est gardée avant de repartir de zéro : rien n'est perdu définitivement.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
-- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs, badges inconnus) et migre les anciennes sauvegardes (ancien encodage des accents). Le champ `Version` permettra les migrations futures.
+- Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
+- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus) et migre les anciennes sauvegardes (ancien encodage des accents). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
 
 ## Anti-triche
 
@@ -128,10 +151,12 @@ Ce choix encourage l'apprentissage : l'enfant peut demander un indice, comprendr
 
 ## Easter egg : mini-jeu secret
 
-Un petit bouton `?` discret est placé dans l'en-tête de l'application. Il ouvre un mini-jeu Snake simple, réalisé uniquement avec WPF, un `Canvas` et un `DispatcherTimer`.
+Un petit bouton `?` discret est placé dans l'en-tête de l'application. Il ouvre un mini-jeu Snake simple, dessiné avec WPF, un `Canvas` et un `DispatcherTimer`. Les règles du jeu sont dans `JeuSnake` (Core) : la fenêtre appelle `Avancer()` à chaque tic du minuteur et redessine le serpent et les pommes.
 
 - Le mini-jeu se joue avec les flèches du clavier.
 - Le serpent est vert, avec une tête un peu différente.
+- Il perd s'il touche un mur ou son propre corps ; la case que sa queue quitte au même moment n'est pas un obstacle.
+- Un demi-tour direct est refusé.
 - Les objectifs sont des pommes rouges, plusieurs pommes restant visibles en même temps.
 - Le bouton `Quitter` est toujours visible dans la fenêtre du mini-jeu.
 - Quand l'enfant quitte le mini-jeu, le badge secret `Petit filou` est débloqué.
@@ -170,7 +195,7 @@ L'intérêt pédagogique est de donner un objectif court et lisible : l'enfant t
 
 ## Tests réalisés
 
-Le projet `Geometrie.Core.Tests` (xUnit, 85 tests) vérifie :
+Le projet `Geometrie.Core.Tests` (xUnit) vérifie :
 
 - périmètre et surface des formes, et leur utilisation polymorphe ;
 - validité de 500 exercices générés au hasard pour chaque forme ;
@@ -178,7 +203,8 @@ Le projet `Geometrie.Core.Tests` (xUnit, 85 tests) vérifie :
 - lecture des saisies (virgule, point, « NaN », exposants, valeurs trop grandes) ;
 - correction avec arrondi au centième et avec π ≈ 3,14 ;
 - déroulement d'une séance : exercice compté une seule fois, défi rapide, Mode Aventure, anti-triche ;
-- sauvegarde : relecture à l'identique, ancienne sauvegarde, fichier abîmé mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
+- sauvegarde : relecture à l'identique, ancienne sauvegarde, fichier abîmé ou trop grand mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
+- messages affichés après une réponse, échelle du dessin, journal des erreurs borné ;
 - réparation d'une progression incohérente ;
 - augmentation du score ;
 - augmentation de l'XP ;
@@ -191,6 +217,7 @@ Le projet `Geometrie.Core.Tests` (xUnit, 85 tests) vérifie :
 - badges de série 3 et 5 ;
 - badge secret Petit filou et bonus de niveau unique ;
 - progression du Mode Aventure ;
+- règles du Snake : déplacement, murs, morsure, demi-tour refusé, pommes jamais sur le serpent ;
 - déblocage des mondes après 3 réussites ;
 - badge final Aventurier des formes ;
 - remise à zéro du Mode Aventure ;

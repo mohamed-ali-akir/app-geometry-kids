@@ -1,0 +1,35 @@
+# Règles de mise en forme communes : Visual Studio, Rider et `dotnet format` les lisent toutes.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,xaml}]
+indent_size = 4
+
+[*.{csproj,props,slnx,json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Style du projet : accolades sur leur propre ligne, `using` système en premier.
+csharp_new_line_before_open_brace = all
+dotnet_sort_system_directives_first = true
+csharp_prefer_braces = true:warning
+
+# `var` seulement quand le type se lit à droite de l'affectation.
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Nommage : PascalCase pour les types.
+dotnet_naming_rule.types_pascal.severity = warning
+dotnet_naming_rule.types_pascal.symbols = types
+dotnet_naming_rule.types_pascal.style = pascal
+dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, delegate
+dotnet_naming_style.pascal.capitalization = pascal_case

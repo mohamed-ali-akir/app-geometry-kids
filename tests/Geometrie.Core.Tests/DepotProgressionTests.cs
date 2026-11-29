@@ -85,6 +85,21 @@ public sealed class DepotProgressionTests : IDisposable
     }
 
     [Fact]
+    public void UneSauvegardeTropGrandeEstMiseDeCoteSansEtreLue()
+    {
+        Directory.CreateDirectory(dossier);
+        string contenu = "{ \"Score\": 1, \"Badges\": [" + string.Join(',', Enumerable.Repeat("\"Premier exercice\"", 100_000)) + "] }";
+        File.WriteAllText(Fichier, contenu);
+        Assert.True(new FileInfo(Fichier).Length > DepotProgression.TailleMax);
+
+        ResultatChargement resultat = new DepotProgression(Fichier).Charger();
+
+        Assert.Equal(EtatChargement.Recuperee, resultat.Etat);
+        Assert.NotNull(resultat.CopieDeSecours);
+        Assert.Equal(0, resultat.Progression.Score);
+    }
+
+    [Fact]
     public void DesListesNullesDansLaSauvegardeNeFontPasPlanter()
     {
         Directory.CreateDirectory(dossier);
