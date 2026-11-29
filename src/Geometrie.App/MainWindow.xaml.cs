@@ -36,6 +36,7 @@ namespace Geometrie
         public MainWindow(DepotProgression depot)
         {
             InitializeComponent();
+            Ecran.AjusterTailleDeDepart(this);
             this.depot = depot;
 
             ResultatChargement chargement = depot.Charger();

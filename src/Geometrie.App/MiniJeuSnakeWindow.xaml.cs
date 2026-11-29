@@ -28,6 +28,7 @@ namespace Geometrie
         public MiniJeuSnakeWindow()
         {
             InitializeComponent();
+            Ecran.AjusterTailleDeDepart(this);
 
             timer = new DispatcherTimer
             {
