@@ -1,0 +1,82 @@
+using System.Globalization;
+using Geometrie.Core;
+
+namespace Geometrie.Core.Tests;
+
+public class MessagesEtDessinTests
+{
+    private static ResultatValidation Resultat(bool perimetre, bool surface) =>
+        new(perimetre, surface, 0, 0, null, null, false);
+
+    [Fact]
+    public void LEncouragementSuitLaReussite()
+    {
+        string[] reussites =
+        [
+            "Bravo champion ! Tu progresses super bien !",
+            "Excellent travail, continue comme ça !",
+            "Tu deviens un expert en géométrie !"
+        ];
+
+        for (int graine = 0; graine < 50; graine++)
+        {
+            Assert.Contains(MessagesJeu.Encouragement(Resultat(true, true), new Random(graine)), reussites);
+            Assert.DoesNotContain(MessagesJeu.Encouragement(Resultat(true, false), new Random(graine)), reussites);
+            Assert.DoesNotContain(MessagesJeu.Encouragement(Resultat(false, false), new Random(graine)), reussites);
+        }
+    }
+
+    [Fact]
+    public void LeMessageDeProgressionAccordeEtListeLesBadges()
+    {
+        Assert.Equal("\n+5 points et +10 XP", MessagesJeu.Progression(new ProgressionResult(5, 10, false, [])));
+        Assert.Equal("\n+0 point", MessagesJeu.Progression(new ProgressionResult(0, 0, false, [])));
+
+        string message = MessagesJeu.Progression(new ProgressionResult(10, 20, true, [CatalogueBadges.Serie3]));
+        Assert.Contains("Nouveau niveau atteint", message, StringComparison.Ordinal);
+        Assert.Contains("🔥 Série de 3", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LeMessageDAventureAnnonceLeMondeSuivantEtLaFin()
+    {
+        string etoile = MessagesJeu.Aventure(new AventureResult(1, 3, true, true, false, false));
+        Assert.Contains("le Village du Carré ★★★", etoile, StringComparison.Ordinal);
+        Assert.Contains("Nouveau monde débloqué : la Forêt du Rectangle", etoile, StringComparison.Ordinal);
+
+        Assert.Equal("\nLe Village du Carré a déjà ses 3 étoiles.", MessagesJeu.Aventure(new AventureResult(1, 3, false, false, false, false)));
+
+        string fin = MessagesJeu.Aventure(new AventureResult(5, 3, true, false, true, true));
+        Assert.Contains("terminé l'aventure", fin, StringComparison.Ordinal);
+        Assert.Contains(CatalogueBadges.AventurierDesFormes, fin, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(2, "")]
+    [InlineData(3, "\nSuper série !")]
+    [InlineData(5, "\nIncroyable, tu es lancé !")]
+    public void LaSerieEstFeteeA3Et5(int serie, string attendu)
+    {
+        Assert.Equal(attendu, MessagesJeu.Serie(serie));
+    }
+
+    [Theory]
+    [InlineData(2.5, "2,5")]
+    [InlineData(28.274333, "28,27")]
+    [InlineData(4, "4")]
+    public void LesNombresSontArrondisAuCentieme(double valeur, string attendu)
+    {
+        Assert.Equal(attendu, MessagesJeu.Nombre(valeur, CultureInfo.GetCultureInfo("fr-FR")));
+    }
+
+    [Theory]
+    [InlineData(5, 5, 46)]       // petite forme : l'échelle est plafonnée
+    [InlineData(10, 4, 25)]      // le plus grand côté fait 250 pixels
+    [InlineData(1000, 1, 0.25)]
+    [InlineData(0, 0, 1)]
+    [InlineData(double.NaN, 3, 1)]
+    public void LEchelleGardeLaFormeDansLaZoneDeDessin(double largeur, double hauteur, double attendue)
+    {
+        Assert.Equal(attendue, MiseAEchelle.Echelle(largeur, hauteur), 9);
+    }
+}
