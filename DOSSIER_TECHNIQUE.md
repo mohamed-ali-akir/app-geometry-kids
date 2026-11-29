@@ -61,7 +61,8 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 - Si le fichier est abîmé, une copie `progression.abimee-<date>.json` est gardée avant de repartir de zéro : rien n'est perdu définitivement.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
-- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs, badges inconnus) et migre les anciennes sauvegardes (ancien encodage des accents). Le champ `Version` permettra les migrations futures.
+- Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
+- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus) et migre les anciennes sauvegardes (ancien encodage des accents). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
 
 ## Anti-triche
 
