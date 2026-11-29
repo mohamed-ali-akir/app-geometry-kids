@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -657,13 +659,17 @@ namespace Geometrie
                     VerticalAlignment = VerticalAlignment.Center
                 };
 
-                pile.Children.Add(new TextBlock
+                var icone = new TextBlock
                 {
                     Text = estDebloque ? badge.Icone : "🔒",
                     FontSize = 26,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     TextAlignment = TextAlignment.Center
-                });
+                };
+
+                // Un lecteur d'écran lirait le nom de l'emoji : on lui donne plutôt l'état du badge.
+                AutomationProperties.SetName(icone, estDebloque ? "Badge débloqué" : "Badge verrouillé");
+                pile.Children.Add(icone);
 
                 pile.Children.Add(new TextBlock
                 {
@@ -725,6 +731,9 @@ namespace Geometrie
                 EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 }
             };
             ResultatBorder.BeginAnimation(OpacityProperty, animation);
+
+            // La zone est déclarée « live » dans le XAML : on prévient le lecteur d'écran qu'elle a changé.
+            UIElementAutomationPeer.FromElement(ResultatTextBlock)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
         private static string FormatNombre(double valeur) => MessagesJeu.Nombre(valeur);
