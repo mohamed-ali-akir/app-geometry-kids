@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Geometrie.Core;
@@ -8,16 +6,21 @@ namespace Geometrie
 {
     public partial class App : Application
     {
-        private static readonly string JournalErreurs = Path.Combine(
-            Path.GetDirectoryName(DepotProgression.FichierParDefaut)!,
-            "erreurs.log");
+        /// <summary>
+        /// Au-delà de ce nombre d'erreurs imprévues dans une même séance, l'application se ferme proprement :
+        /// une erreur qui revient à chaque affichage ouvrirait sinon des messages sans fin.
+        /// </summary>
+        private const int ErreursToleres = 3;
+
+        private readonly JournalErreurs journal = new(JournalErreurs.FichierParDefaut);
+        private int erreursInterface;
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
             DispatcherUnhandledException += SurErreurInterface;
-            AppDomain.CurrentDomain.UnhandledException += (_, args) => Journaliser(args.ExceptionObject as Exception);
+            AppDomain.CurrentDomain.UnhandledException += (_, args) => journal.Ecrire(args.ExceptionObject as Exception);
 
             var fenetre = new MainWindow(new DepotProgression(DepotProgression.FichierParDefaut));
             MainWindow = fenetre;
@@ -30,33 +33,27 @@ namespace Geometrie
         /// </summary>
         private void SurErreurInterface(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            Journaliser(e.Exception);
+            journal.Ecrire(e.Exception);
             e.Handled = true;
+            erreursInterface++;
 
-            MessageBox.Show(
-                "Oups, Géo le robot a trébuché ! Tu peux continuer à jouer.\nSi ça recommence, demande de l'aide à un adulte.",
-                "Petit souci",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
-
-        private static void Journaliser(Exception? erreur)
-        {
-            if (erreur is null)
+            if (erreursInterface < ErreursToleres)
             {
+                MessageBox.Show(
+                    "Oups, Géo le robot a trébuché ! Tu peux continuer à jouer.\nSi ça recommence, demande de l'aide à un adulte.",
+                    "Petit souci",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 return;
             }
 
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(JournalErreurs)!);
-                string horodatage = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-                File.AppendAllText(JournalErreurs, $"[{horodatage}] {erreur}{Environment.NewLine}{Environment.NewLine}");
-            }
-            catch (Exception erreurJournal) when (erreurJournal is IOException or UnauthorizedAccessException)
-            {
-                // Impossible d'écrire le journal : on n'empêche pas l'application de continuer pour autant.
-            }
+            // La progression est enregistrée après chaque réponse : fermer ne fait rien perdre.
+            MessageBox.Show(
+                "Géo le robot a trébuché plusieurs fois et doit se reposer. L'application va se fermer.\nTa progression est déjà enregistrée.",
+                "Petit souci",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            Shutdown(1);
         }
     }
 }
