@@ -30,7 +30,28 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
   - `DepotProgression` : lecture et écriture de la sauvegarde.
   - `Correcteur` et `LecteurNombre` : correction des réponses et lecture des saisies.
   - `JeuSnake` : règles du mini-jeu secret (déplacement, collisions, pommes, score).
+  - `MessagesJeu` et `MiseAEchelle` : textes affichés après une réponse et échelle du dessin.
+  - `JournalErreurs` : journal des erreurs imprévues, de taille bornée.
 - `tests/Geometrie.Core.Tests/` : tests automatisés du Core.
+
+## Interface : code-behind plutôt que MVVM
+
+Les fenêtres WPF sont écrites en code-behind : chaque bouton a un gestionnaire d'événement dans `MainWindow.xaml.cs`, qui lit les champs, appelle le Core et affiche le résultat. Je n'ai pas utilisé le modèle MVVM (ViewModel, commandes, liaisons de données), et c'est un choix assumé :
+
+- l'application n'a qu'un écran principal et deux petites fenêtres : MVVM ajouterait des ViewModels, des commandes `ICommand` et des notifications `INotifyPropertyChanged` pour très peu d'écrans ;
+- le dessin des formes et du Snake se fait en créant des éléments sur un `Canvas`, ce qui se prête mal aux liaisons de données sans écrire de contrôles personnalisés ;
+- l'intérêt principal de MVVM, tester la logique sans l'interface, est déjà obtenu autrement : tout ce qui décide d'un résultat (formules, correction, score, badges, aventure, règles du Snake, messages, échelle du dessin, sauvegarde, journal) est dans `Geometrie.Core` et couvert par les tests.
+
+Limite : le code-behind lui-même n'a pas de test automatique, il se vérifie en lançant l'application. Si l'application grandissait (plusieurs écrans, réglages, profils d'élèves), passer à MVVM serait la suite logique.
+
+### Noms des propriétés des formes
+
+Les formes gardent les noms de la première version du projet. Pour les lire :
+
+- `UneValeur` : la dimension principale, c'est-à-dire le côté du carré, la longueur du rectangle, le rayon du cercle, la base du triangle ou le grand rayon de l'ellipse ;
+- `Largeur` : la largeur du rectangle ;
+- `C1` et `C2` : les deux autres côtés du triangle (gauche et droit), `Haut` : sa hauteur ;
+- `PR` : le petit rayon de l'ellipse.
 
 ## Formules utilisées
 
@@ -51,7 +72,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - Le petit rayon d'une ellipse ne peut pas dépasser le grand rayon.
 - Les réponses sont comparées avec une tolérance de `0,01`. Pour le cercle et l'ellipse, une réponse calculée avec π ≈ 3,14 est aussi acceptée, puisque c'est la valeur apprise en classe.
 - Les erreurs sont affichées dans la zone de résultat, sans message technique.
-- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale.
+- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale. Le journal est mis de côté (`erreurs.ancien.log`) quand il dépasse 256 Ko, et après 3 erreurs dans la même séance l'application se ferme proprement au lieu d'enchaîner les messages.
 
 ## Sauvegarde
 
@@ -182,7 +203,8 @@ Le projet `Geometrie.Core.Tests` (xUnit) vérifie :
 - lecture des saisies (virgule, point, « NaN », exposants, valeurs trop grandes) ;
 - correction avec arrondi au centième et avec π ≈ 3,14 ;
 - déroulement d'une séance : exercice compté une seule fois, défi rapide, Mode Aventure, anti-triche ;
-- sauvegarde : relecture à l'identique, ancienne sauvegarde, fichier abîmé mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
+- sauvegarde : relecture à l'identique, ancienne sauvegarde, fichier abîmé ou trop grand mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
+- messages affichés après une réponse, échelle du dessin, journal des erreurs borné ;
 - réparation d'une progression incohérente ;
 - augmentation du score ;
 - augmentation de l'XP ;
