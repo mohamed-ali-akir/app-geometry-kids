@@ -57,7 +57,7 @@ public class FormesTests
 
         // π × (3 × (5 + 3) − √((3 × 5 + 3) × (5 + 3 × 3))) = π × (24 − √252) ≈ 25,527
         Assert.Equal(Math.PI * (24 - Math.Sqrt(252)), ellipse.Perimetre(), Precision);
-        // Le vrai périmètre (série de Gauss-Kummer) vaut 25,526999 : l'approximation est juste au cent-millième.
+        // Le vrai périmètre (série de Gauss-Kummer) vaut 25,526999 : pour cette ellipse, l'approximation est juste au cent-millième.
         Assert.Equal(25.526999, ellipse.Perimetre(), 0.00005);
     }
 
