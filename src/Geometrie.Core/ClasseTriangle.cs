@@ -49,10 +49,16 @@ public class ClasseTriangle : ClasseAvecAngle
             && C1 + C2 > UneValeur;
     }
 
-    /// <summary>Hauteur imposée par les trois côtés (formule de Héron).</summary>
+    /// <summary>Hauteur imposée par les trois côtés (formule de Héron), ou 0 si la base n'est pas positive.</summary>
     public double HauteurReelle()
     {
         double a = UneValeur;
+
+        if (!(a > 0))
+        {
+            return 0;
+        }
+
         double demiPerimetre = (a + C1 + C2) / 2;
         double produit = demiPerimetre * (demiPerimetre - a) * (demiPerimetre - C1) * (demiPerimetre - C2);
         double aire = Math.Sqrt(Math.Max(0, produit));
@@ -60,10 +66,19 @@ public class ClasseTriangle : ClasseAvecAngle
         return 2 * aire / a;
     }
 
-    /// <summary>Distance horizontale entre le coin gauche de la base et le pied de la hauteur (peut sortir de la base).</summary>
+    /// <summary>
+    /// Distance horizontale entre le coin gauche de la base et le pied de la hauteur (peut sortir de la base),
+    /// ou 0 si la base n'est pas positive.
+    /// </summary>
     public double DecalageSommet()
     {
         double a = UneValeur;
+
+        if (!(a > 0))
+        {
+            return 0;
+        }
+
         return (a * a + C1 * C1 - C2 * C2) / (2 * a);
     }
 

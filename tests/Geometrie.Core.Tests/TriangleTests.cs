@@ -46,6 +46,19 @@ public class TriangleTests
         Assert.Equal(5, triangle.DecalageSommet(), 9);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-4)]
+    [InlineData(double.NaN)]
+    public void UneBaseNulleNeProduitPasDeDivisionParZero(double baseTriangle)
+    {
+        var triangle = new ClasseTriangle { UneValeur = baseTriangle, C1 = 3, C2 = 4, Haut = 2 };
+
+        Assert.Equal(0, triangle.HauteurReelle());
+        Assert.Equal(0, triangle.DecalageSommet());
+        Assert.NotNull(triangle.Valider());
+    }
+
     [Fact]
     public void DesCotesImpossiblesSontRefuses()
     {
