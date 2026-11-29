@@ -27,6 +27,12 @@ public sealed record ResultatChargement(Progression Progression, EtatChargement 
 /// </summary>
 public sealed class DepotProgression
 {
+    /// <summary>
+    /// Taille maximale d'une sauvegarde. Une vraie progression pèse moins de 2 Ko : au-delà de 1 Mo, le fichier
+    /// n'a pas été écrit par l'application et il est traité comme abîmé (mis de côté, jamais lu en mémoire).
+    /// </summary>
+    public const long TailleMax = 1024 * 1024;
+
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
 
     private bool ecritureInterdite;
@@ -53,6 +59,11 @@ public sealed class DepotProgression
 
         try
         {
+            if (new FileInfo(Fichier).Length > TailleMax)
+            {
+                throw new JsonException("La sauvegarde est trop grande pour avoir été écrite par l'application.");
+            }
+
             string json = File.ReadAllText(Fichier);
             Progression progression = JsonSerializer.Deserialize<Progression>(json)
                 ?? throw new JsonException("La sauvegarde est vide.");

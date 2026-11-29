@@ -231,6 +231,40 @@ public class ProgressionTests
     }
 
     [Fact]
+    public void NormaliserBorneLesCompteursEnormesSansBoucler()
+    {
+        var progression = new Progression { Score = int.MaxValue, Niveau = int.MaxValue, XP = int.MaxValue, MeilleureSerie = int.MaxValue };
+
+        progression.Normaliser();
+
+        Assert.Equal(Progression.CompteurMax, progression.Score);
+        Assert.Equal(Progression.CompteurMax, progression.Niveau);
+        Assert.InRange(progression.XP, 0, Progression.XpParNiveau - 1);
+        Assert.Equal(Progression.CompteurMax, progression.MeilleureSerie);
+
+        // Les gains suivants ne font pas déborder les compteurs dans le négatif.
+        progression.EnregistrerResultat(TypeForme.Carre, true, true, defiRapide: true);
+        Assert.True(progression.Score > 0);
+        Assert.True(progression.Niveau > 0);
+    }
+
+    [Fact]
+    public void NormaliserGardeSeulementLesFormesConnues()
+    {
+        var progression = new Progression
+        {
+            ReussitesParForme = new() { ["CarrÃ©"] = 2, ["Hexagone"] = 5, ["Triangle"] = 1, ["Cercle"] = int.MaxValue },
+        };
+
+        progression.Normaliser();
+
+        Assert.Equal(3, progression.ReussitesParForme.Count);
+        Assert.Equal(2, progression.ReussitesParForme["Carré"]);
+        Assert.Equal(1, progression.ReussitesParForme["Triangle"]);
+        Assert.Equal(Progression.CompteurMax, progression.ReussitesParForme["Cercle"]);
+    }
+
+    [Fact]
     public void LeCatalogueDesBadgesNAPasDeDoublon()
     {
         Assert.Equal(12, CatalogueBadges.Tous.Count);

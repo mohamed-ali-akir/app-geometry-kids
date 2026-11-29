@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Geometrie.Core;
 
 /// <summary>
@@ -9,6 +11,12 @@ public class Progression
     public const int VersionActuelle = 2;
     public const int XpParNiveau = 100;
     public const int ReussitesPourExpert = 3;
+
+    /// <summary>
+    /// Plafond des compteurs relus dans une sauvegarde : un fichier modifié à la main ne peut pas les faire
+    /// déborder (un <c>int</c> qui dépasse sa limite devient négatif).
+    /// </summary>
+    public const int CompteurMax = 1_000_000_000;
 
     /// <summary>Version du format de sauvegarde, pour pouvoir migrer les anciennes sauvegardes.</summary>
     public int Version { get; set; } = VersionActuelle;
@@ -170,19 +178,17 @@ public class Progression
         ReussitesParForme ??= [];
         ReussitesAventure ??= [];
 
-        Score = Math.Max(0, Score);
-        Niveau = Math.Max(1, Niveau);
-        SerieActuelle = Math.Max(0, SerieActuelle);
-        MeilleureSerie = Math.Max(SerieActuelle, MeilleureSerie);
-        ExercicesValides = Math.Max(0, ExercicesValides);
+        Score = Math.Clamp(Score, 0, CompteurMax);
+        SerieActuelle = Math.Clamp(SerieActuelle, 0, CompteurMax);
+        MeilleureSerie = Math.Clamp(MeilleureSerie, SerieActuelle, CompteurMax);
+        ExercicesValides = Math.Clamp(ExercicesValides, 0, CompteurMax);
         ReussitesParfaites = Math.Clamp(ReussitesParfaites, 0, ExercicesValides);
 
+        // Une division plutôt qu'une boucle : un XP énorme dans le fichier ne bloque pas le chargement.
         XP = Math.Max(0, XP);
-        while (XP >= XpParNiveau)
-        {
-            XP -= XpParNiveau;
-            Niveau++;
-        }
+        long niveauCalcule = (long)Math.Max(1, Niveau) + XP / XpParNiveau;
+        Niveau = (int)Math.Min(niveauCalcule, CompteurMax);
+        XP %= XpParNiveau;
 
         HashSet<string> badgesConnus = [.. CatalogueBadges.Tous.Select(badge => badge.Nom)];
         Badges = [.. Badges
@@ -191,10 +197,7 @@ public class Progression
             .Where(badgesConnus.Contains)
             .Distinct()];
 
-        foreach (string forme in ReussitesParForme.Keys.ToList())
-        {
-            ReussitesParForme[forme] = Math.Max(0, ReussitesParForme[forme]);
-        }
+        ReussitesParForme = NormaliserReussitesParForme(ReussitesParForme);
 
         foreach (int niveau in ReussitesAventure.Keys.ToList())
         {
@@ -209,6 +212,28 @@ public class Progression
         }
 
         Version = VersionActuelle;
+    }
+
+    /// <summary>
+    /// Garde seulement les formes connues, avec des valeurs bornées. Une clé enregistrée avec l'ancien
+    /// encodage des accents (« CarrÃ© ») est réparée au lieu d'être perdue.
+    /// </summary>
+    private static Dictionary<string, int> NormaliserReussitesParForme(Dictionary<string, int> reussites)
+    {
+        HashSet<string> formesConnues = [.. CatalogueFormes.Toutes.Select(forme => forme.Nom)];
+        var resultat = new Dictionary<string, int>();
+
+        foreach ((string cle, int valeur) in reussites)
+        {
+            string forme = formesConnues.Contains(cle) ? cle : Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(cle));
+
+            if (formesConnues.Contains(forme))
+            {
+                resultat[forme] = Math.Max(resultat.GetValueOrDefault(forme), Math.Clamp(valeur, 0, CompteurMax));
+            }
+        }
+
+        return resultat;
     }
 
     private List<string> DebloquerBadges()
