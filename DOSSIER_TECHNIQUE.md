@@ -29,6 +29,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
   - `Progression` : score, XP, niveaux, badges et étoiles.
   - `DepotProgression` : lecture et écriture de la sauvegarde.
   - `Correcteur` et `LecteurNombre` : correction des réponses et lecture des saisies.
+  - `JeuSnake` : règles du mini-jeu secret (déplacement, collisions, pommes, score).
 - `tests/Geometrie.Core.Tests/` : tests automatisés du Core.
 
 ## Formules utilisées
@@ -128,10 +129,12 @@ Ce choix encourage l'apprentissage : l'enfant peut demander un indice, comprendr
 
 ## Easter egg : mini-jeu secret
 
-Un petit bouton `?` discret est placé dans l'en-tête de l'application. Il ouvre un mini-jeu Snake simple, réalisé uniquement avec WPF, un `Canvas` et un `DispatcherTimer`.
+Un petit bouton `?` discret est placé dans l'en-tête de l'application. Il ouvre un mini-jeu Snake simple, dessiné avec WPF, un `Canvas` et un `DispatcherTimer`. Les règles du jeu sont dans `JeuSnake` (Core) : la fenêtre appelle `Avancer()` à chaque tic du minuteur et redessine le serpent et les pommes.
 
 - Le mini-jeu se joue avec les flèches du clavier.
 - Le serpent est vert, avec une tête un peu différente.
+- Il perd s'il touche un mur ou son propre corps ; la case que sa queue quitte au même moment n'est pas un obstacle.
+- Un demi-tour direct est refusé.
 - Les objectifs sont des pommes rouges, plusieurs pommes restant visibles en même temps.
 - Le bouton `Quitter` est toujours visible dans la fenêtre du mini-jeu.
 - Quand l'enfant quitte le mini-jeu, le badge secret `Petit filou` est débloqué.
@@ -170,7 +173,7 @@ L'intérêt pédagogique est de donner un objectif court et lisible : l'enfant t
 
 ## Tests réalisés
 
-Le projet `Geometrie.Core.Tests` (xUnit, 85 tests) vérifie :
+Le projet `Geometrie.Core.Tests` (xUnit) vérifie :
 
 - périmètre et surface des formes, et leur utilisation polymorphe ;
 - validité de 500 exercices générés au hasard pour chaque forme ;
@@ -191,6 +194,7 @@ Le projet `Geometrie.Core.Tests` (xUnit, 85 tests) vérifie :
 - badges de série 3 et 5 ;
 - badge secret Petit filou et bonus de niveau unique ;
 - progression du Mode Aventure ;
+- règles du Snake : déplacement, murs, morsure, demi-tour refusé, pommes jamais sur le serpent ;
 - déblocage des mondes après 3 réussites ;
 - badge final Aventurier des formes ;
 - remise à zéro du Mode Aventure ;
