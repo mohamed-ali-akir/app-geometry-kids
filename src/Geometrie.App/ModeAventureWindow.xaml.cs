@@ -15,6 +15,7 @@ namespace Geometrie
         public ModeAventureWindow(Progression progression)
         {
             InitializeComponent();
+            Ecran.AjusterTailleDeDepart(this);
             this.progression = progression;
             ConstruireCarte();
         }
