@@ -16,7 +16,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - Sauvegarde locale en JSON pour la progression.
 - Réglages communs dans `Directory.Build.props` : nullabilité, analyseurs .NET recommandés, avertissements traités comme des erreurs, audit de sécurité des paquets NuGet.
 - Version du SDK fixée dans `global.json` pour que la compilation soit identique sur tous les postes.
-- Intégration continue GitHub Actions (compilation et tests à chaque push) et Dependabot pour les mises à jour.
+- Intégration continue GitHub Actions à chaque push et pull request : sous Windows, compilation, vérification de la mise en forme (`dotnet format`, règles dans `.editorconfig`), tests et couverture du Core (85 % des lignes au minimum) ; sous Linux, tests du Core. Les actions sont épinglées par empreinte (SHA) et Dependabot propose les mises à jour.
 
 ## Structure de la solution
 
