@@ -52,6 +52,7 @@
                        FontWeight="SemiBold"
                        TextAlignment="Center"/>
             <TextBlock x:Name="MessageTextBlock"
+                       AutomationProperties.LiveSetting="Polite"
                        Text="Utilise les flèches pour attraper les pommes."
                        FontSize="14"
                        TextAlignment="Center"
@@ -69,6 +70,8 @@
                 CornerRadius="16"
                 HorizontalAlignment="Center">
             <Canvas x:Name="JeuCanvas"
+                    AutomationProperties.Name="Zone de jeu du serpent"
+                    AutomationProperties.HelpText="Utilise les flèches du clavier pour diriger le serpent."
                     Width="360"
                     Height="360"
                     Background="#F1FBF0"

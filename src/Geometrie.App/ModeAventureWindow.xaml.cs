@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Geometrie.Core;
@@ -34,8 +35,8 @@ namespace Geometrie
                     Margin = new Thickness(7),
                     CornerRadius = new CornerRadius(18),
                     BorderThickness = new Thickness(2),
-                    BorderBrush = (Brush)new BrushConverter().ConvertFromString(debloque ? "#8BCB9A" : "#C6CED6")!,
-                    Background = (Brush)new BrushConverter().ConvertFromString(debloque ? "#FFFFFF" : "#EEF1F4")!,
+                    BorderBrush = Couleurs.Pinceau(debloque ? "#8BCB9A" : "#C6CED6"),
+                    Background = Couleurs.Pinceau(debloque ? "#FFFFFF" : "#EEF1F4"),
                     Opacity = debloque ? 1 : 0.68,
                     Padding = new Thickness(14),
                     Effect = (System.Windows.Media.Effects.Effect)Resources["AdventureShadow"]
@@ -90,10 +91,16 @@ namespace Geometrie
                     Width = 118,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     Margin = new Thickness(0, 12, 0, 0),
-                    Background = (Brush)new BrushConverter().ConvertFromString(debloque ? "#BFE8C7" : "#DDE2E7")!,
-                    BorderBrush = (Brush)new BrushConverter().ConvertFromString(debloque ? "#79C98A" : "#B7C0C9")!
+                    Background = Couleurs.Pinceau(debloque ? "#BFE8C7" : "#DDE2E7"),
+                    BorderBrush = Couleurs.Pinceau(debloque ? "#79C98A" : "#B7C0C9")
                 };
                 jouer.Click += JouerButton_Click;
+
+                // Sans nom propre à chaque monde, un lecteur d'écran annoncerait cinq boutons « Jouer » identiques.
+                string etat = debloque
+                    ? $"{reussites} étoile{(reussites > 1 ? "s" : string.Empty)} sur {Aventure.ReussitesParMonde}"
+                    : "verrouillé";
+                AutomationProperties.SetName(jouer, $"{(debloque ? "Jouer" : "Verrouillé")} : {monde.Nom}, {etat}");
 
                 pile.Children.Add(jouer);
                 carte.Child = pile;

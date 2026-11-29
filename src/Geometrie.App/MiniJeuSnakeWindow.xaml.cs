@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Shapes;
@@ -57,16 +58,23 @@ namespace Geometrie
             {
                 case ResultatDeplacement.Perdu:
                     timer.Stop();
-                    MessageTextBlock.Text = "Bien joué ! Clique sur Rejouer ou Quitter.";
+                    Annoncer("Bien joué ! Clique sur Rejouer ou Quitter.");
                     return;
 
                 case ResultatDeplacement.PommeMangee:
                     ScoreTextBlock.Text = $"Score : {jeu.Score}";
-                    MessageTextBlock.Text = "Bravo ! Tu as attrapé une pomme.";
+                    Annoncer($"Bravo ! Tu as attrapé une pomme. Score : {jeu.Score}.");
                     break;
             }
 
             Dessiner();
+        }
+
+        /// <summary>Affiche le message et le fait lire par un lecteur d'écran (zone « live » dans le XAML).</summary>
+        private void Annoncer(string message)
+        {
+            MessageTextBlock.Text = message;
+            UIElementAutomationPeer.FromElement(MessageTextBlock)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
         private void Dessiner()

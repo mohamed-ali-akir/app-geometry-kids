@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Je révise la géométrie !" Height="790" Width="1220"
-        MinHeight="720" MinWidth="1080"
+        MinHeight="480" MinWidth="640"
         WindowStartupLocation="CenterScreen">
     <Window.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -51,8 +51,12 @@
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="Template">
                 <Setter.Value>
+                    <!-- Le modèle arrondi remplace celui de Windows : les retours visuels (focus clavier, survol,
+                         clic, bouton désactivé) doivent donc être redonnés ici, sinon un enfant qui navigue au
+                         clavier ne voit pas quel bouton est sélectionné. -->
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+                        <Border x:Name="Fond"
+                                Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="16">
@@ -60,6 +64,21 @@
                                               VerticalAlignment="Center"
                                               Margin="{TemplateBinding Padding}"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Fond" Property="BorderBrush" Value="#1F3F66"/>
+                                <Setter TargetName="Fond" Property="BorderThickness" Value="3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fond" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -96,6 +115,15 @@
         </Style>
     </Window.Resources>
 
+    <!-- Sur un petit écran (portable à 1366 × 768 avec zoom à 125 %), la fenêtre peut devenir plus petite que la
+         mise en page : le contenu garde sa taille minimale et des barres de défilement apparaissent, au lieu d'une
+         fenêtre qui dépasse de l'écran. Au-delà, la grille suit exactement la taille de la fenêtre. -->
+    <ScrollViewer x:Name="Defilement"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+    <Border MinWidth="1064" MinHeight="680"
+            Width="{Binding ViewportWidth, ElementName=Defilement}"
+            Height="{Binding ViewportHeight, ElementName=Defilement}">
     <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -110,6 +138,7 @@
                     Background="#FFFFFFCC" BorderBrush="#CDB7FF"
                     Opacity="0.7"
                     ToolTip="Mini surprise"
+                    AutomationProperties.Name="Mini surprise"
                     Click="MiniJeuSecretButton_Click"/>
             <TextBlock Text="Je révise la géométrie !"
                        FontSize="36" FontWeight="Bold" Foreground="#1F6F8B"/>
@@ -131,15 +160,15 @@
 
                         <Label Content="Je choisis une forme"/>
                         <UniformGrid Columns="2" Margin="0,2,0,12">
-                            <Button x:Name="CarreButton" Tag="Carre" Content="◼ Carré"
+                            <Button x:Name="CarreButton" Tag="Carre" AutomationProperties.Name="Carré" Content="◼ Carré"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="RectangleButton" Tag="Rectangle" Content="▭ Rectangle"
+                            <Button x:Name="RectangleButton" Tag="Rectangle" AutomationProperties.Name="Rectangle" Content="▭ Rectangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="CercleButton" Tag="Cercle" Content="⚪ Cercle"
+                            <Button x:Name="CercleButton" Tag="Cercle" AutomationProperties.Name="Cercle" Content="⚪ Cercle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="TriangleButton" Tag="Triangle" Content="🔺 Triangle"
+                            <Button x:Name="TriangleButton" Tag="Triangle" AutomationProperties.Name="Triangle" Content="🔺 Triangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="EllipseButton" Tag="Ellipse" Content="🥚 Ellipse"
+                            <Button x:Name="EllipseButton" Tag="Ellipse" AutomationProperties.Name="Ellipse" Content="🥚 Ellipse"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
                         </UniformGrid>
 
@@ -147,37 +176,37 @@
 
                         <StackPanel x:Name="CarrePanel" Visibility="Collapsed">
                             <Label Content="Côté"/>
-                            <TextBox x:Name="CoteTextBox"/>
+                            <TextBox x:Name="CoteTextBox" AutomationProperties.Name="Côté"/>
                         </StackPanel>
 
                         <StackPanel x:Name="RectanglePanel" Visibility="Collapsed">
                             <Label Content="Longueur"/>
-                            <TextBox x:Name="LongueurTextBox"/>
+                            <TextBox x:Name="LongueurTextBox" AutomationProperties.Name="Longueur"/>
                             <Label Content="Largeur"/>
-                            <TextBox x:Name="LargeurTextBox"/>
+                            <TextBox x:Name="LargeurTextBox" AutomationProperties.Name="Largeur"/>
                         </StackPanel>
 
                         <StackPanel x:Name="CerclePanel" Visibility="Collapsed">
                             <Label Content="Rayon"/>
-                            <TextBox x:Name="RayonTextBox"/>
+                            <TextBox x:Name="RayonTextBox" AutomationProperties.Name="Rayon"/>
                         </StackPanel>
 
                         <StackPanel x:Name="TrianglePanel" Visibility="Collapsed">
                             <Label Content="Base"/>
-                            <TextBox x:Name="BaseTextBox"/>
+                            <TextBox x:Name="BaseTextBox" AutomationProperties.Name="Base"/>
                             <Label Content="Côté 1"/>
-                            <TextBox x:Name="C1TextBox"/>
+                            <TextBox x:Name="C1TextBox" AutomationProperties.Name="Côté 1"/>
                             <Label Content="Côté 2"/>
-                            <TextBox x:Name="C2TextBox"/>
+                            <TextBox x:Name="C2TextBox" AutomationProperties.Name="Côté 2"/>
                             <Label Content="Hauteur"/>
-                            <TextBox x:Name="HauteurTextBox"/>
+                            <TextBox x:Name="HauteurTextBox" AutomationProperties.Name="Hauteur"/>
                         </StackPanel>
 
                         <StackPanel x:Name="EllipsePanel" Visibility="Collapsed">
                             <Label Content="Grand rayon"/>
-                            <TextBox x:Name="GrandRayonTextBox"/>
+                            <TextBox x:Name="GrandRayonTextBox" AutomationProperties.Name="Grand rayon"/>
                             <Label Content="Petit rayon"/>
-                            <TextBox x:Name="PetitRayonTextBox"/>
+                            <TextBox x:Name="PetitRayonTextBox" AutomationProperties.Name="Petit rayon"/>
                         </StackPanel>
 
                         <WrapPanel Margin="0,12,0,6">
@@ -185,7 +214,7 @@
                                     Background="#BDE7F6" Click="GenererButton_Click"/>
                             <Button x:Name="DefiRapideButton" Content="Défi rapide"
                                     Background="#D9CCFF" Click="DefiRapideButton_Click"/>
-                            <Button x:Name="ModeAventureButton" Content="🗺️ Mode Aventure"
+                            <Button x:Name="ModeAventureButton" Content="🗺️ Mode Aventure" AutomationProperties.Name="Mode Aventure"
                                     Background="#CFF0D8" BorderBrush="#79C98A"
                                     Click="ModeAventureButton_Click"/>
                             <Button x:Name="ReinitialiserButton" Content="Réinitialiser"
@@ -195,16 +224,16 @@
                         <TextBlock Text="Mes réponses" Style="{StaticResource SectionTitle}" Margin="0,10,0,10"/>
 
                         <Label Content="Périmètre"/>
-                        <TextBox x:Name="PerimetreTextBox"/>
+                        <TextBox x:Name="PerimetreTextBox" AutomationProperties.Name="Périmètre"/>
 
                         <Label Content="Surface"/>
-                        <TextBox x:Name="SurfaceTextBox"/>
+                        <TextBox x:Name="SurfaceTextBox" AutomationProperties.Name="Surface"/>
 
                         <WrapPanel Margin="0,12,0,0">
                             <Button x:Name="ValiderButton" Content="Valider mes réponses"
                                     Background="#BFE8C7" BorderBrush="#79C98A"
                                     Click="ValiderButton_Click"/>
-                            <Button x:Name="FormuleButton" Content="💡 Formule"
+                            <Button x:Name="FormuleButton" Content="💡 Formule" AutomationProperties.Name="Formule (indice)"
                                     Background="#FFF1A8" BorderBrush="#E3BD45"
                                     Click="FormuleButton_Click"/>
                             <Button x:Name="QuitterButton" Content="Quitter"
@@ -239,6 +268,7 @@
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Canvas x:Name="FormeCanvas" Background="Transparent"
+                                    AutomationProperties.Name="Dessin de la forme"
                                     MinHeight="390" ClipToBounds="True"
                                     SizeChanged="FormeCanvas_SizeChanged"/>
                         </Border>
@@ -253,6 +283,8 @@
                         CornerRadius="18" Padding="18" Margin="0,18,0,0"
                         Effect="{StaticResource SoftShadow}">
                     <TextBlock x:Name="ResultatTextBlock"
+                               AutomationProperties.Name="Résultat"
+                               AutomationProperties.LiveSetting="Polite"
                                Text="Choisis une forme, puis génère un exercice ou entre tes dimensions."
                                FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
@@ -280,7 +312,7 @@
 
                         <TextBlock x:Name="XpTextBlock" Text="XP : 0 / 100"
                                    Style="{StaticResource SmallInfo}" FontWeight="SemiBold"/>
-                        <ProgressBar x:Name="XpProgressBar" Minimum="0" Maximum="100" Height="20"
+                        <ProgressBar x:Name="XpProgressBar" AutomationProperties.Name="XP vers le niveau suivant" Minimum="0" Maximum="100" Height="20"
                                      Margin="0,0,0,14" Foreground="#6FCF97"/>
 
                         <TextBlock Text="Mes badges" Style="{StaticResource SectionTitle}" Margin="0,4,0,10"/>
@@ -317,4 +349,6 @@
             </Border>
         </Grid>
     </Grid>
+    </Border>
+    </ScrollViewer>
 </Window>
