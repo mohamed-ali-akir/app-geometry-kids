@@ -1,28 +1,26 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Geometrie.Core;
 using RectangleShape = System.Windows.Shapes.Rectangle;
 
 namespace Geometrie
 {
+    /// <summary>
+    /// Fenêtre du mini-jeu secret. Elle ne fait que dessiner et transmettre les flèches du clavier :
+    /// les règles (déplacement, collisions, pommes, score) sont dans <see cref="JeuSnake"/>.
+    /// </summary>
     public partial class MiniJeuSnakeWindow : Window
     {
-        private const int TailleGrille = 18;
+        /// <summary>Côté d'une case en pixels : 18 cases de 20 pixels remplissent le Canvas de 360 pixels.</summary>
         private const int TailleCase = 20;
-        private const int NombrePommes = 3;
+
+        private static readonly TimeSpan DureeTic = TimeSpan.FromMilliseconds(120);
 
         private readonly DispatcherTimer timer;
-        private readonly List<(int X, int Y)> serpent = [];
-        private readonly List<(int X, int Y)> pommes = [];
-        private readonly Random hasard = new();
-
-        private (int X, int Y) direction = (1, 0);
-        private (int X, int Y) prochaineDirection = (1, 0);
-        private int score;
-        private bool partieTerminee;
+        private readonly JeuSnake jeu = new();
 
         public bool MiniJeuQuitte { get; private set; }
 
@@ -32,7 +30,7 @@ namespace Geometrie
 
             timer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromMilliseconds(120)
+                Interval = DureeTic
             };
             timer.Tick += Timer_Tick;
 
@@ -46,155 +44,90 @@ namespace Geometrie
 
         private void DemarrerPartie()
         {
-            serpent.Clear();
-            serpent.Add((8, 9));
-            serpent.Add((7, 9));
-            serpent.Add((6, 9));
-            direction = (1, 0);
-            prochaineDirection = (1, 0);
-            score = 0;
-            partieTerminee = false;
+            jeu.Demarrer();
             ScoreTextBlock.Text = "Score : 0";
             MessageTextBlock.Text = "Utilise les flèches pour attraper les pommes.";
-            pommes.Clear();
-            CompleterPommes();
             Dessiner();
             timer.Start();
         }
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
-            if (partieTerminee)
+            switch (jeu.Avancer())
             {
-                return;
-            }
+                case ResultatDeplacement.Perdu:
+                    timer.Stop();
+                    MessageTextBlock.Text = "Bien joué ! Clique sur Rejouer ou Quitter.";
+                    return;
 
-            direction = prochaineDirection;
-            (int X, int Y) tete = serpent[0];
-            var nouvelleTete = (X: tete.X + direction.X, Y: tete.Y + direction.Y);
-
-            if (nouvelleTete.X < 0
-                || nouvelleTete.X >= TailleGrille
-                || nouvelleTete.Y < 0
-                || nouvelleTete.Y >= TailleGrille
-                || serpent.Contains(nouvelleTete))
-            {
-                TerminerPartie();
-                return;
-            }
-
-            serpent.Insert(0, nouvelleTete);
-
-            int pommeMangee = pommes.FindIndex(pomme => pomme == nouvelleTete);
-            if (pommeMangee >= 0)
-            {
-                score++;
-                ScoreTextBlock.Text = $"Score : {score}";
-                MessageTextBlock.Text = "Bravo ! Tu as attrapé une pomme.";
-                pommes.RemoveAt(pommeMangee);
-                CompleterPommes();
-            }
-            else
-            {
-                serpent.RemoveAt(serpent.Count - 1);
+                case ResultatDeplacement.PommeMangee:
+                    ScoreTextBlock.Text = $"Score : {jeu.Score}";
+                    MessageTextBlock.Text = "Bravo ! Tu as attrapé une pomme.";
+                    break;
             }
 
             Dessiner();
-        }
-
-        private void CompleterPommes()
-        {
-            // Sans cette limite, la boucle ne s'arrêterait jamais si le serpent remplissait toute la grille.
-            int casesLibres = TailleGrille * TailleGrille - serpent.Count;
-
-            while (pommes.Count < Math.Min(NombrePommes, casesLibres))
-            {
-                (int X, int Y) nouvellePomme;
-
-                do
-                {
-                    nouvellePomme = (hasard.Next(TailleGrille), hasard.Next(TailleGrille));
-                }
-                while (serpent.Contains(nouvellePomme) || pommes.Contains(nouvellePomme));
-
-                pommes.Add(nouvellePomme);
-            }
         }
 
         private void Dessiner()
         {
             JeuCanvas.Children.Clear();
 
-            for (int index = serpent.Count - 1; index >= 0; index--)
+            for (int index = jeu.Serpent.Count - 1; index >= 0; index--)
             {
-                bool tete = index == 0;
-                DessinerMorceauSerpent(
-                    serpent[index].X,
-                    serpent[index].Y,
-                    tete);
+                DessinerMorceauSerpent(jeu.Serpent[index], tete: index == 0);
             }
 
-            foreach ((int X, int Y) pomme in pommes)
+            foreach (CaseGrille pomme in jeu.Pommes)
             {
-                DessinerPomme(pomme.X, pomme.Y);
+                DessinerPomme(pomme);
             }
         }
 
-        private void DessinerMorceauSerpent(int x, int y, bool tete)
+        private void DessinerMorceauSerpent(CaseGrille position, bool tete)
         {
+            double gauche = position.X * TailleCase;
+            double haut = position.Y * TailleCase;
+
             var forme = new RectangleShape
             {
+                Width = TailleCase - 2,
+                Height = TailleCase - 2,
                 RadiusX = tete ? 8 : 6,
-                RadiusY = tete ? 8 : 6
+                RadiusY = tete ? 8 : 6,
+                Fill = Couleurs.Pinceau(tete ? "#1F8F4D" : "#61C86D"),
+                Stroke = Couleurs.Pinceau(tete ? "#0F5F32" : "#2E8B46"),
+                StrokeThickness = 1.5
             };
 
-            forme.Width = TailleCase - 2;
-            forme.Height = TailleCase - 2;
-            forme.Fill = (Brush)new BrushConverter().ConvertFromString(tete ? "#1F8F4D" : "#61C86D")!;
-            forme.Stroke = (Brush)new BrushConverter().ConvertFromString(tete ? "#0F5F32" : "#2E8B46")!;
-            forme.StrokeThickness = 1.5;
+            Placer(forme, gauche + 1, haut + 1);
 
-            JeuCanvas.Children.Add(forme);
-            Canvas.SetLeft(forme, x * TailleCase + 1);
-            Canvas.SetTop(forme, y * TailleCase + 1);
-
-            if (!tete)
+            if (tete)
             {
-                return;
+                AjouterOeil(gauche + 6, haut + 6);
+                AjouterOeil(gauche + 13, haut + 6);
             }
-
-            AjouterOeil(x * TailleCase + 6, y * TailleCase + 6);
-            AjouterOeil(x * TailleCase + 13, y * TailleCase + 6);
         }
 
         private void AjouterOeil(double gauche, double haut)
         {
-            var oeil = new Ellipse
-            {
-                Width = 3,
-                Height = 3,
-                Fill = Brushes.White
-            };
-
-            JeuCanvas.Children.Add(oeil);
-            Canvas.SetLeft(oeil, gauche);
-            Canvas.SetTop(oeil, haut);
+            Placer(new Ellipse { Width = 3, Height = 3, Fill = Couleurs.Pinceau("#FFFFFF") }, gauche, haut);
         }
 
-        private void DessinerPomme(int x, int y)
+        private void DessinerPomme(CaseGrille position)
         {
+            double gauche = position.X * TailleCase;
+            double haut = position.Y * TailleCase;
+
             var pomme = new Ellipse
             {
                 Width = TailleCase - 5,
                 Height = TailleCase - 5,
-                Fill = new SolidColorBrush(Color.FromRgb(225, 64, 64)),
-                Stroke = new SolidColorBrush(Color.FromRgb(160, 38, 38)),
+                Fill = Couleurs.Pinceau("#E14040"),
+                Stroke = Couleurs.Pinceau("#A02626"),
                 StrokeThickness = 1.4
             };
-
-            JeuCanvas.Children.Add(pomme);
-            Canvas.SetLeft(pomme, x * TailleCase + 3);
-            Canvas.SetTop(pomme, y * TailleCase + 4);
+            Placer(pomme, gauche + 3, haut + 4);
 
             var tige = new RectangleShape
             {
@@ -202,35 +135,23 @@ namespace Geometrie
                 Height = 6,
                 RadiusX = 1,
                 RadiusY = 1,
-                Fill = new SolidColorBrush(Color.FromRgb(116, 74, 38))
+                Fill = Couleurs.Pinceau("#744A26")
             };
+            Placer(tige, gauche + 10, haut + 1);
 
-            JeuCanvas.Children.Add(tige);
-            Canvas.SetLeft(tige, x * TailleCase + 10);
-            Canvas.SetTop(tige, y * TailleCase + 1);
-
-            var feuille = new Ellipse
-            {
-                Width = 7,
-                Height = 4,
-                Fill = new SolidColorBrush(Color.FromRgb(74, 156, 69))
-            };
-
-            JeuCanvas.Children.Add(feuille);
-            Canvas.SetLeft(feuille, x * TailleCase + 12);
-            Canvas.SetTop(feuille, y * TailleCase + 3);
+            Placer(new Ellipse { Width = 7, Height = 4, Fill = Couleurs.Pinceau("#4A9C45") }, gauche + 12, haut + 3);
         }
 
-        private void TerminerPartie()
+        private void Placer(UIElement element, double gauche, double haut)
         {
-            partieTerminee = true;
-            timer.Stop();
-            MessageTextBlock.Text = "Bien joué ! Clique sur Rejouer ou Quitter.";
+            JeuCanvas.Children.Add(element);
+            Canvas.SetLeft(element, gauche);
+            Canvas.SetTop(element, haut);
         }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            (int X, int Y)? nouvelleDirection = e.Key switch
+            (int X, int Y)? direction = e.Key switch
             {
                 Key.Left => (-1, 0),
                 Key.Right => (1, 0),
@@ -239,20 +160,13 @@ namespace Geometrie
                 _ => null
             };
 
-            if (nouvelleDirection is null)
+            if (direction is not (int dx, int dy))
             {
                 return;
             }
 
             e.Handled = true;
-
-            if (nouvelleDirection.Value.X + direction.X == 0
-                && nouvelleDirection.Value.Y + direction.Y == 0)
-            {
-                return;
-            }
-
-            prochaineDirection = nouvelleDirection.Value;
+            jeu.ChangerDirection(dx, dy);
         }
 
         private void RejouerButton_Click(object sender, RoutedEventArgs e)
