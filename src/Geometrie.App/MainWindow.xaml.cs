@@ -1,5 +1,6 @@
-using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -11,30 +12,22 @@ namespace Geometrie
 {
     /// <summary>
     /// Fenêtre principale. Elle ne fait qu'afficher et lire les saisies : les règles du jeu sont dans
-    /// <see cref="SessionExercice"/> et <see cref="Progression"/>, la sauvegarde dans <see cref="DepotProgression"/>.
+    /// <see cref="SessionExercice"/> et <see cref="Progression"/>, les messages dans <see cref="MessagesJeu"/>,
+    /// l'échelle du dessin dans <see cref="MiseAEchelle"/> et la sauvegarde dans <see cref="DepotProgression"/>.
     /// </summary>
     public partial class MainWindow : Window
     {
-        private static readonly string[] MessagesReussite =
-        [
-            "Bravo champion ! Tu progresses super bien !",
-            "Excellent travail, continue comme ça !",
-            "Tu deviens un expert en géométrie !"
-        ];
+        /// <summary>Taille du Canvas avant son premier affichage (il n'a pas encore de taille réelle).</summary>
+        private const double LargeurCanvasParDefaut = 560;
+        private const double HauteurCanvasParDefaut = 390;
 
-        private static readonly string[] MessagesPartiels =
-        [
-            "Bien joué, tu as trouvé une partie !",
-            "Presque ! Tu es sur la bonne voie !",
-            "Continue, tu vas y arriver !"
-        ];
+        /// <summary>Espace entre le bas de la forme dessinée et son étiquette, en pixels.</summary>
+        private const double MargeEtiquette = 14;
 
-        private static readonly string[] MessagesErreur =
-        [
-            "Ce n'est pas grave, l'erreur aide à apprendre !",
-            "Essaie encore, tu peux y arriver !",
-            "Regarde la correction puis retente ta chance !"
-        ];
+        /// <summary>Distance minimale entre une étiquette et le bord du Canvas, en pixels.</summary>
+        private const double MargeBord = 8;
+
+        private const double EpaisseurTrait = 4;
 
         private readonly DepotProgression depot;
         private readonly SessionExercice session;
@@ -43,6 +36,7 @@ namespace Geometrie
         public MainWindow(DepotProgression depot)
         {
             InitializeComponent();
+            Ecran.AjusterTailleDeDepart(this);
             this.depot = depot;
 
             ResultatChargement chargement = depot.Charger();
@@ -116,16 +110,16 @@ namespace Geometrie
             AfficherDimensions(forme);
 
             ResultatValidation resultat = session.Valider(forme, perimetre, surface);
-            string message = MessageAleatoire(resultat);
+            string message = MessagesJeu.Encouragement(resultat, Random.Shared);
             string progressionMessage;
 
             if (resultat.Progression is ProgressionResult progression)
             {
-                progressionMessage = CreerMessageProgression(progression);
+                progressionMessage = MessagesJeu.Progression(progression);
 
                 if (resultat.Aventure is AventureResult aventure)
                 {
-                    progressionMessage += CreerMessageAventure(aventure);
+                    progressionMessage += MessagesJeu.Aventure(aventure);
                 }
 
                 progressionMessage += Sauvegarder();
@@ -147,13 +141,7 @@ namespace Geometrie
 
             if (resultat.ToutCorrect)
             {
-                string serieMessage = Progression.SerieActuelle switch
-                {
-                    3 => "\nSuper série !",
-                    5 => "\nIncroyable, tu es lancé !",
-                    _ => string.Empty
-                };
-
+                string serieMessage = MessagesJeu.Serie(Progression.SerieActuelle);
                 bool nouveauBadge = resultat.Progression?.NouveauxBadges.Count > 0 || resultat.Aventure?.BadgeDebloque == true;
                 AfficherResultat($"{message}{progressionMessage}{serieMessage}", nouveauBadge ? Couleurs.Badge : Couleurs.Succes);
                 return;
@@ -491,43 +479,41 @@ namespace Geometrie
             formeDessinee = forme;
             FormeCanvas.Children.Clear();
 
-            double largeurCanvas = FormeCanvas.ActualWidth > 0 ? FormeCanvas.ActualWidth : 560;
-            double hauteurCanvas = FormeCanvas.ActualHeight > 0 ? FormeCanvas.ActualHeight : 390;
+            double largeurCanvas = FormeCanvas.ActualWidth > 0 ? FormeCanvas.ActualWidth : LargeurCanvasParDefaut;
+            double hauteurCanvas = FormeCanvas.ActualHeight > 0 ? FormeCanvas.ActualHeight : HauteurCanvasParDefaut;
             double centreX = largeurCanvas / 2;
             double centreY = hauteurCanvas / 2;
 
-            switch (forme)
+            (double hauteurDessin, string etiquette) = forme switch
             {
-                case ClasseCarre carre:
-                    DessinerRectangleVisuel(carre.UneValeur, carre.UneValeur, centreX, centreY, "#72C6E8");
-                    AjouterTexte($"côté = {FormatNombre(carre.UneValeur)}", centreX - 55, centreY + 90);
-                    break;
+                ClasseCarre carre => (
+                    DessinerRectangleVisuel(carre.UneValeur, carre.UneValeur, centreX, centreY, "#72C6E8"),
+                    $"côté = {FormatNombre(carre.UneValeur)}"),
+                ClasseRectangle rectangle => (
+                    DessinerRectangleVisuel(rectangle.UneValeur, rectangle.Largeur, centreX, centreY, "#9DD8A8"),
+                    $"L = {FormatNombre(rectangle.UneValeur)}   l = {FormatNombre(rectangle.Largeur)}"),
+                ClasseCercle cercle => (
+                    DessinerEllipseVisuel(cercle.UneValeur, cercle.UneValeur, centreX, centreY, "#F5C05F"),
+                    $"rayon = {FormatNombre(cercle.UneValeur)}"),
+                ClasseTriangle triangle => (
+                    DessinerTriangleVisuel(triangle, centreX, centreY),
+                    $"base = {FormatNombre(triangle.UneValeur)}   h = {FormatNombre(triangle.Haut)}"),
+                ClasseEllipse ellipse => (
+                    DessinerEllipseVisuel(ellipse.UneValeur, ellipse.PR, centreX, centreY, "#D6B4F0"),
+                    $"R = {FormatNombre(ellipse.UneValeur)}   r = {FormatNombre(ellipse.PR)}"),
+                _ => (0, string.Empty)
+            };
 
-                case ClasseRectangle rectangle:
-                    DessinerRectangleVisuel(rectangle.UneValeur, rectangle.Largeur, centreX, centreY, "#9DD8A8");
-                    AjouterTexte($"L = {FormatNombre(rectangle.UneValeur)}   l = {FormatNombre(rectangle.Largeur)}", centreX - 80, centreY + 90);
-                    break;
-
-                case ClasseCercle cercle:
-                    DessinerEllipseVisuel(cercle.UneValeur, cercle.UneValeur, centreX, centreY, "#F5C05F");
-                    AjouterTexte($"rayon = {FormatNombre(cercle.UneValeur)}", centreX - 60, centreY + 100);
-                    break;
-
-                case ClasseTriangle triangle:
-                    DessinerTriangleVisuel(triangle, centreX, centreY);
-                    AjouterTexte($"base = {FormatNombre(triangle.UneValeur)}   h = {FormatNombre(triangle.Haut)}", centreX - 85, centreY + 102);
-                    break;
-
-                case ClasseEllipse ellipse:
-                    DessinerEllipseVisuel(ellipse.UneValeur, ellipse.PR, centreX, centreY, "#D6B4F0");
-                    AjouterTexte($"R = {FormatNombre(ellipse.UneValeur)}   r = {FormatNombre(ellipse.PR)}", centreX - 70, centreY + 100);
-                    break;
+            if (etiquette.Length > 0)
+            {
+                AjouterEtiquette(etiquette, centreX, centreY + hauteurDessin / 2 + MargeEtiquette, largeurCanvas, hauteurCanvas);
             }
         }
 
-        private void DessinerRectangleVisuel(double longueur, double largeur, double centreX, double centreY, string couleur)
+        /// <summary>Dessine un rectangle centré et renvoie sa hauteur à l'écran.</summary>
+        private double DessinerRectangleVisuel(double longueur, double largeur, double centreX, double centreY, string couleur)
         {
-            double echelle = CalculerEchelle(longueur, largeur);
+            double echelle = MiseAEchelle.Echelle(longueur, largeur);
             double dessinLargeur = longueur * echelle;
             double dessinHauteur = largeur * echelle;
 
@@ -537,7 +523,7 @@ namespace Geometrie
                 Height = dessinHauteur,
                 Fill = Couleurs.Pinceau(couleur),
                 Stroke = Brushes.DarkSlateGray,
-                StrokeThickness = 4,
+                StrokeThickness = EpaisseurTrait,
                 RadiusX = 10,
                 RadiusY = 10
             };
@@ -545,11 +531,13 @@ namespace Geometrie
             FormeCanvas.Children.Add(rectangle);
             Canvas.SetLeft(rectangle, centreX - dessinLargeur / 2);
             Canvas.SetTop(rectangle, centreY - dessinHauteur / 2);
+            return dessinHauteur;
         }
 
-        private void DessinerEllipseVisuel(double rayonHorizontal, double rayonVertical, double centreX, double centreY, string couleur)
+        /// <summary>Dessine une ellipse centrée et renvoie sa hauteur à l'écran.</summary>
+        private double DessinerEllipseVisuel(double rayonHorizontal, double rayonVertical, double centreX, double centreY, string couleur)
         {
-            double echelle = CalculerEchelle(rayonHorizontal * 2, rayonVertical * 2);
+            double echelle = MiseAEchelle.Echelle(rayonHorizontal * 2, rayonVertical * 2);
             double dessinLargeur = rayonHorizontal * 2 * echelle;
             double dessinHauteur = rayonVertical * 2 * echelle;
 
@@ -559,21 +547,25 @@ namespace Geometrie
                 Height = dessinHauteur,
                 Fill = Couleurs.Pinceau(couleur),
                 Stroke = Brushes.DarkSlateGray,
-                StrokeThickness = 4
+                StrokeThickness = EpaisseurTrait
             };
 
             FormeCanvas.Children.Add(ellipse);
             Canvas.SetLeft(ellipse, centreX - dessinLargeur / 2);
             Canvas.SetTop(ellipse, centreY - dessinHauteur / 2);
+            return dessinHauteur;
         }
 
-        /// <summary>Dessine le vrai triangle : le sommet est placé d'après les longueurs des côtés.</summary>
-        private void DessinerTriangleVisuel(ClasseTriangle triangle, double centreX, double centreY)
+        /// <summary>
+        /// Dessine le vrai triangle : le sommet est placé d'après les longueurs des côtés.
+        /// Renvoie sa hauteur à l'écran.
+        /// </summary>
+        private double DessinerTriangleVisuel(ClasseTriangle triangle, double centreX, double centreY)
         {
             double decalage = triangle.DecalageSommet();
             double gauche = Math.Min(0, decalage);
             double droite = Math.Max(triangle.UneValeur, decalage);
-            double echelle = CalculerEchelle(droite - gauche, triangle.Haut);
+            double echelle = MiseAEchelle.Echelle(droite - gauche, triangle.Haut);
 
             double origineX = centreX - (gauche + droite) / 2 * echelle;
             double baseY = centreY + triangle.Haut * echelle / 2;
@@ -582,7 +574,7 @@ namespace Geometrie
             {
                 Fill = Couleurs.Pinceau("#F8A78F"),
                 Stroke = Brushes.DarkSlateGray,
-                StrokeThickness = 4,
+                StrokeThickness = EpaisseurTrait,
                 Points =
                 {
                     new Point(origineX + decalage * echelle, baseY - triangle.Haut * echelle),
@@ -592,15 +584,11 @@ namespace Geometrie
             };
 
             FormeCanvas.Children.Add(polygon);
+            return triangle.Haut * echelle;
         }
 
-        private static double CalculerEchelle(double largeur, double hauteur)
-        {
-            double plusGrand = Math.Max(largeur, hauteur);
-            return plusGrand <= 0 ? 1 : Math.Min(250 / plusGrand, 46);
-        }
-
-        private void AjouterTexte(string texte, double gauche, double haut)
+        /// <summary>Étiquette centrée sous la forme, gardée à l'intérieur du Canvas.</summary>
+        private void AjouterEtiquette(string texte, double centreX, double haut, double largeurCanvas, double hauteurCanvas)
         {
             var textBlock = new TextBlock
             {
@@ -611,9 +599,13 @@ namespace Geometrie
                 Padding = new Thickness(8, 4, 8, 4)
             };
 
+            textBlock.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double largeur = textBlock.DesiredSize.Width;
+            double hauteur = textBlock.DesiredSize.Height;
+
             FormeCanvas.Children.Add(textBlock);
-            Canvas.SetLeft(textBlock, Math.Max(8, gauche));
-            Canvas.SetTop(textBlock, Math.Max(8, haut));
+            Canvas.SetLeft(textBlock, Math.Clamp(centreX - largeur / 2, MargeBord, Math.Max(MargeBord, largeurCanvas - largeur - MargeBord)));
+            Canvas.SetTop(textBlock, Math.Clamp(haut, MargeBord, Math.Max(MargeBord, hauteurCanvas - hauteur - MargeBord)));
         }
 
         private void AfficherDimensions(ClasseCalcul forme)
@@ -668,13 +660,17 @@ namespace Geometrie
                     VerticalAlignment = VerticalAlignment.Center
                 };
 
-                pile.Children.Add(new TextBlock
+                var icone = new TextBlock
                 {
                     Text = estDebloque ? badge.Icone : "🔒",
                     FontSize = 26,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     TextAlignment = TextAlignment.Center
-                });
+                };
+
+                // Un lecteur d'écran lirait le nom de l'emoji : on lui donne plutôt l'état du badge.
+                AutomationProperties.SetName(icone, estDebloque ? "Badge débloqué" : "Badge verrouillé");
+                pile.Children.Add(icone);
 
                 pile.Children.Add(new TextBlock
                 {
@@ -697,66 +693,6 @@ namespace Geometrie
             MascotteTextBlock.Text = forme is TypeForme type
                 ? CatalogueFormes.Infos(type).Conseil
                 : "Le périmètre, c'est le tour de la figure !";
-        }
-
-        private static string MessageAleatoire(ResultatValidation resultat)
-        {
-            string[] source = resultat.ToutCorrect ? MessagesReussite
-                : resultat.UneReponseCorrecte ? MessagesPartiels
-                : MessagesErreur;
-            return source[Random.Shared.Next(source.Length)];
-        }
-
-        private static string CreerMessageProgression(ProgressionResult resultat)
-        {
-            string message = $"\n+{resultat.PointsGagnes} point{(resultat.PointsGagnes > 1 ? "s" : string.Empty)}";
-
-            if (resultat.XpGagne > 0)
-            {
-                message += $" et +{resultat.XpGagne} XP";
-            }
-
-            if (resultat.NiveauGagne)
-            {
-                message += "\n🏆 Nouveau niveau atteint !";
-            }
-
-            if (resultat.NouveauxBadges.Count > 0)
-            {
-                string badges = string.Join(", ", resultat.NouveauxBadges.Select(badge => $"{CatalogueBadges.Icone(badge)} {badge}"));
-                message += $"\nNouveau badge débloqué ! {badges}";
-            }
-
-            return message;
-        }
-
-        private static string CreerMessageAventure(AventureResult resultat)
-        {
-            string monde = Aventure.NomDansUnePhrase(resultat.Niveau);
-
-            if (!resultat.EtoileGagnee)
-            {
-                return $"\n{char.ToUpper(monde[0], CultureInfo.CurrentCulture)}{monde[1..]} a déjà ses {Aventure.ReussitesParMonde} étoiles.";
-            }
-
-            string message = $"\nBravo ! Tu as gagné une étoile dans {monde} {Aventure.Etoiles(resultat.Reussites)}";
-
-            if (resultat.NiveauSuivantDebloque)
-            {
-                message += $"\nSuper ! Nouveau monde débloqué : {Aventure.NomDansUnePhrase(resultat.Niveau + 1)} !";
-            }
-
-            if (resultat.AventureTerminee)
-            {
-                message += "\nFélicitations ! Tu as terminé l'aventure des formes ! 🏆";
-            }
-
-            if (resultat.BadgeDebloque)
-            {
-                message += $"\nNouveau badge débloqué ! {CatalogueBadges.Icone(CatalogueBadges.AventurierDesFormes)} {CatalogueBadges.AventurierDesFormes}";
-            }
-
-            return message;
         }
 
         /// <summary>Enregistre la progression ; renvoie un avertissement à afficher si le disque a refusé.</summary>
@@ -796,11 +732,11 @@ namespace Geometrie
                 EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 }
             };
             ResultatBorder.BeginAnimation(OpacityProperty, animation);
+
+            // La zone est déclarée « live » dans le XAML : on prévient le lecteur d'écran qu'elle a changé.
+            UIElementAutomationPeer.FromElement(ResultatTextBlock)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
-        private static string FormatNombre(double valeur)
-        {
-            return Math.Round(valeur, 2).ToString("0.##", CultureInfo.CurrentCulture);
-        }
+        private static string FormatNombre(double valeur) => MessagesJeu.Nombre(valeur);
     }
 }
