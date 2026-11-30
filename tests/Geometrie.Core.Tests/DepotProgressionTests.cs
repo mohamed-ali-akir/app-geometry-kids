@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Geometrie.Core;
 
 namespace Geometrie.Core.Tests;
@@ -118,20 +119,38 @@ public sealed class DepotProgressionTests : IDisposable
         Directory.CreateDirectory(dossier);
         File.WriteAllText(Fichier, "{}");
 
-        // Le fichier est verrouillé par un autre programme : impossible de le lire ou de le copier.
-        using (new FileStream(Fichier, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        using (InterdireLaLecture(Fichier))
         {
             var depot = new DepotProgression(Fichier);
             ResultatChargement resultat = depot.Charger();
 
-            if (OperatingSystem.IsWindows())
-            {
-                Assert.Equal(EtatChargement.Illisible, resultat.Etat);
-                Assert.False(depot.Sauvegarder(new Progression { Score = 1 }));
-            }
+            Assert.Equal(EtatChargement.Illisible, resultat.Etat);
+            Assert.False(depot.Sauvegarder(new Progression { Score = 1 }));
         }
 
         Assert.Equal("{}", File.ReadAllText(Fichier));
+    }
+
+    /// <summary>
+    /// Rend le fichier impossible à lire et à copier. Sous Windows, un autre programme le garde ouvert en
+    /// exclusivité ; sous Linux, un tel verrou n'empêche pas la lecture : on retire tous les droits du fichier.
+    /// </summary>
+    private static IDisposable InterdireLaLecture(string fichier)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new FileStream(fichier, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+
+        UnixFileMode droits = File.GetUnixFileMode(fichier);
+        File.SetUnixFileMode(fichier, UnixFileMode.None);
+        return new RendreLesDroits(fichier, droits);
+    }
+
+    [UnsupportedOSPlatform("windows")]
+    private sealed class RendreLesDroits(string fichier, UnixFileMode droits) : IDisposable
+    {
+        public void Dispose() => File.SetUnixFileMode(fichier, droits);
     }
 
     [Fact]

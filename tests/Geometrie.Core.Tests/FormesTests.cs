@@ -81,7 +81,10 @@ public class FormesTests
             new ClasseEllipse { UneValeur = 2, PR = 1 },
         ];
 
-        Assert.Equal([8, 10, 2 * Math.PI, 16, new ClasseEllipse { UneValeur = 2, PR = 1 }.Perimetre()], formes.Select(forme => forme.Perimetre()));
+        Assert.Equal([8, 10, 2 * Math.PI, 16], formes.Take(4).Select(forme => forme.Perimetre()));
+
+        // Valeur calculée à part (Ramanujan, a = 2, b = 1) : comparer à Perimetre() lui-même ne prouverait rien.
+        Assert.Equal(9.68842, formes[4].Perimetre(), precision: 5);
         Assert.Equal(["Carre", "Rectangle", "Cercle", "Triangle", "Ellipse"], formes.Select(forme => forme.Dessin()));
     }
 
