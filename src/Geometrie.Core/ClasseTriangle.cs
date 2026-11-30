@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Geometrie.Core;
 
 /// <summary>
@@ -104,7 +102,7 @@ public class ClasseTriangle : ClasseAvecAngle
 
         if (Math.Abs(Haut - hauteurReelle) > hauteurReelle * ToleranceHauteur)
         {
-            string attendue = Math.Round(hauteurReelle, 2).ToString("0.##", CultureInfo.CurrentCulture);
+            string attendue = MessagesJeu.Nombre(hauteurReelle);
             return $"Avec ces trois côtés, la hauteur doit être d'environ {attendue}.";
         }
 
