@@ -40,7 +40,7 @@ public sealed class DepotProgressionTests : IDisposable
         Assert.Equal(progression.Score, resultat.Progression.Score);
         Assert.Equal(progression.Badges, resultat.Progression.Badges);
         Assert.Equal(1, resultat.Progression.ReussitesParForme["Triangle"]);
-        Assert.Equal(1, resultat.Progression.EtoilesAventure(1));
+        Assert.Equal(1, resultat.Progression.ReussitesNiveauAventure(1));
         Assert.False(File.Exists(Fichier + ".tmp"));
     }
 

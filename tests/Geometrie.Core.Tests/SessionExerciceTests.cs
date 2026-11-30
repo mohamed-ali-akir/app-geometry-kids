@@ -131,7 +131,7 @@ public class SessionExerciceTests
         Assert.True(resultat.ToutCorrect);
         Assert.True(resultat.DimensionsModifiees);
         Assert.Null(resultat.Aventure);
-        Assert.Equal(0, session.Progression.EtoilesAventure(1));
+        Assert.Equal(0, session.Progression.ReussitesNiveauAventure(1));
         Assert.Equal(1, session.NiveauAventure);
     }
 

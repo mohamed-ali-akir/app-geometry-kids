@@ -201,12 +201,8 @@ namespace Geometrie
                 Owner = this
             };
 
+            // Le badge récompense la découverte du mini-jeu : il est donné dès que sa fenêtre se ferme.
             miniJeu.ShowDialog();
-
-            if (!miniJeu.MiniJeuQuitte)
-            {
-                return;
-            }
 
             if (!Progression.DebloquerPetitFilou())
             {

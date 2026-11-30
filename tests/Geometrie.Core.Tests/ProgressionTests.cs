@@ -135,7 +135,7 @@ public class ProgressionTests
 
         AventureResult premiere = progression.EnregistrerReussiteAventure(1);
         Assert.True(premiere.EtoileGagnee);
-        Assert.Equal(1, progression.EtoilesAventure(1));
+        Assert.Equal(1, progression.ReussitesNiveauAventure(1));
 
         progression.EnregistrerReussiteAventure(1);
         AventureResult troisieme = progression.EnregistrerReussiteAventure(1);
@@ -145,7 +145,7 @@ public class ProgressionTests
 
         AventureResult enTrop = progression.EnregistrerReussiteAventure(1);
         Assert.False(enTrop.EtoileGagnee);
-        Assert.Equal(3, progression.EtoilesAventure(1));
+        Assert.Equal(3, progression.ReussitesNiveauAventure(1));
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class ProgressionTests
         AventureResult resultat = progression.EnregistrerReussiteAventure(3);
 
         Assert.False(resultat.EtoileGagnee);
-        Assert.Equal(0, progression.EtoilesAventure(3));
+        Assert.Equal(0, progression.ReussitesNiveauAventure(3));
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class ProgressionTests
         Assert.Equal(0, progression.XP);
         Assert.Equal(0, progression.SerieActuelle);
         Assert.Empty(progression.Badges);
-        Assert.Equal(0, progression.EtoilesAventure(1));
+        Assert.Equal(0, progression.ReussitesNiveauAventure(1));
         Assert.False(progression.NiveauAventureDebloque(2));
     }
 
