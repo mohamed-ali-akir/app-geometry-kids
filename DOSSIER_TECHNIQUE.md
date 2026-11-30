@@ -16,15 +16,15 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - Sauvegarde locale en JSON pour la progression.
 - Réglages communs dans `Directory.Build.props` : nullabilité, analyseurs .NET recommandés, avertissements traités comme des erreurs, audit de sécurité des paquets NuGet.
 - Version du SDK fixée dans `global.json` pour que la compilation soit identique sur tous les postes.
-- Intégration continue GitHub Actions à chaque push et pull request : sous Windows, compilation, vérification de la mise en forme (`dotnet format`, règles dans `.editorconfig`), tests et couverture du Core (85 % des lignes au minimum) ; sous Linux, tests du Core. Les actions sont épinglées par empreinte (SHA) et Dependabot propose les mises à jour.
+- Intégration continue GitHub Actions à chaque pull request et à chaque push sur `main` : sous Windows, compilation, vérification de la mise en forme (`dotnet format`, règles dans `.editorconfig`), tests et couverture du Core (85 % des lignes au minimum) ; sous Linux, tests du Core. Les actions sont épinglées par empreinte (SHA) et Dependabot propose les mises à jour.
 
 ## Structure de la solution
 
 - `Geometrie.slnx` : solution Visual Studio.
-- `src/Geometrie.App/` : application WPF (`MainWindow`, `ModeAventureWindow`, `MiniJeuSnakeWindow`, `Couleurs`).
+- `src/Geometrie.App/` : application WPF (`App`, `MainWindow`, `ModeAventureWindow`, `MiniJeuSnakeWindow`, `Couleurs`, `Ecran`).
 - `src/Geometrie.Core/` : bibliothèque métier.
-  - `ClasseCalcul` et ses classes filles : les formes. La classe mère déclare `Perimetre()`, `Surface()`, `Init()` et `Valider()`, chaque forme les redéfinit : l'interface n'a plus besoin de savoir de quelle forme il s'agit pour calculer.
-  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois.
+  - `ClasseCalcul` et ses classes filles : les formes. La classe mère déclare `Perimetre()` et `Surface()`, que chaque forme redéfinit, et donne une version de `Init()` et `Valider()` que les formes complètent quand elles en ont besoin (rectangle, triangle, ellipse) : l'interface n'a plus besoin de savoir de quelle forme il s'agit pour calculer.
+  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois pour le Core. L'interface recopie encore les libellés et icônes des boutons de forme (`MainWindow.xaml`), le nom du badge « Petit filou » dans les messages du mini-jeu et les « 3 étoiles » de la carte d'aventure.
   - `SessionExercice` : déroulement d'une séance (exercice en cours, défi rapide, Mode Aventure, indice).
   - `Progression` : score, XP, niveaux, badges et étoiles.
   - `DepotProgression` : lecture et écriture de la sauvegarde.
@@ -79,11 +79,11 @@ Les formes gardent les noms de la première version du projet. Pour les lire :
 La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`.
 
 - L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit.
-- Si le fichier est abîmé, une copie `progression.abimee-<date>.json` est gardée avant de repartir de zéro : rien n'est perdu définitivement.
+- Si le fichier est abîmé, il est renommé en `progression.abimee-<date>.json` avant de repartir de zéro : rien n'est perdu définitivement, et l'ouverture suivante ne refait pas de copie.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
 - Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
-- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus) et migre les anciennes sauvegardes (ancien encodage des accents). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
+- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus, séries ou réussites par forme plus nombreuses que les exercices réussis, étoiles d'un monde d'aventure placé après un monde inachevé) et migre les anciennes sauvegardes (ancien encodage des accents). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
 
 ## Anti-triche
 

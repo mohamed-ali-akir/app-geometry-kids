@@ -201,12 +201,8 @@ namespace Geometrie
                 Owner = this
             };
 
+            // Le badge récompense la découverte du mini-jeu : il est donné dès que sa fenêtre se ferme.
             miniJeu.ShowDialog();
-
-            if (!miniJeu.MiniJeuQuitte)
-            {
-                return;
-            }
 
             if (!Progression.DebloquerPetitFilou())
             {
@@ -236,7 +232,10 @@ namespace Geometrie
                 return;
             }
 
-            Progression.Reinitialiser();
+            session.RemettreProgressionAZero();
+            EffacerExercice();
+            AfficherFormeChoisie();
+            MettreAJourMascotte(null);
             string sauvegarde = Sauvegarder();
             MettreAJourProgression();
             AfficherResultat($"La progression est remise à zéro. Nouveau départ !{sauvegarde}", Couleurs.Info);
@@ -276,7 +275,6 @@ namespace Geometrie
 
             string monde = Aventure.NomDansUnePhrase(niveau);
             AfficherFormeChoisie();
-            MettreAJourBoutonGenerer();
             AfficherExercice(
                 exercice,
                 $"Mode Aventure : {monde} ! Réussis l'exercice pour gagner une étoile. Ensuite, clique sur Suivant.");
@@ -284,9 +282,12 @@ namespace Geometrie
                 $"Bienvenue dans {monde}. Objectif : {Aventure.ReussitesParMonde} réussites pour ouvrir le monde suivant !";
         }
 
+        /// <summary>
+        /// Affiche un exercice proposé. Le bouton Générer / Suivant n'est pas mis à jour ici : les appels qui
+        /// changent de mode (défi rapide, aventure) passent juste avant par <see cref="AfficherFormeChoisie"/>.
+        /// </summary>
         private void AfficherExercice(ClasseCalcul exercice, string message)
         {
-            MettreAJourBoutonGenerer();
             RemplirDimensions(exercice);
             DessinerForme(exercice);
             AfficherDimensions(exercice);

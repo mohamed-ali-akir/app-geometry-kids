@@ -1,6 +1,6 @@
 namespace Geometrie.Core;
 
-public sealed record MondeAventure(int Niveau, string Icone, string Nom, string Description, TypeForme? Forme)
+public sealed record MondeAventure(int Niveau, string Icone, string Nom, TypeForme? Forme)
 {
     /// <summary>Le dernier monde mélange toutes les formes.</summary>
     public TypeForme FormeExercice(Random hasard) => Forme ?? CatalogueFormes.Hasard(hasard);
@@ -13,11 +13,11 @@ public static class Aventure
 
     public static IReadOnlyList<MondeAventure> Mondes { get; } =
     [
-        new(1, "🟦", "Village du Carré", "Exercices sur le carré", TypeForme.Carre),
-        new(2, "▭", "Forêt du Rectangle", "Exercices sur le rectangle", TypeForme.Rectangle),
-        new(3, "⚪", "Lac du Cercle", "Exercices sur le cercle", TypeForme.Cercle),
-        new(4, "🔺", "Montagne du Triangle", "Exercices sur le triangle", TypeForme.Triangle),
-        new(5, "🏰", "Château des Formes", "Défi final avec formes mélangées", null),
+        new(1, "🟦", "Village du Carré", TypeForme.Carre),
+        new(2, "▭", "Forêt du Rectangle", TypeForme.Rectangle),
+        new(3, "⚪", "Lac du Cercle", TypeForme.Cercle),
+        new(4, "🔺", "Montagne du Triangle", TypeForme.Triangle),
+        new(5, "🏰", "Château des Formes", null),
     ];
 
     public static int NombreMondes => Mondes.Count;

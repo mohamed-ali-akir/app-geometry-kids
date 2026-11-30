@@ -116,6 +116,10 @@ public sealed class DepotProgression
         }
     }
 
+    /// <summary>
+    /// Renomme le fichier abîmé au lieu de le copier : une copie laissait l'original en place, et chaque
+    /// ouverture suivante en refaisait une nouvelle tant que l'enfant n'avait rien enregistré.
+    /// </summary>
     private string? MettreDeCote()
     {
         string horodatage = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
@@ -123,7 +127,7 @@ public sealed class DepotProgression
 
         try
         {
-            File.Copy(Fichier, copie, overwrite: true);
+            File.Move(Fichier, copie, overwrite: true);
             return copie;
         }
         catch (Exception erreur) when (erreur is IOException or UnauthorizedAccessException)

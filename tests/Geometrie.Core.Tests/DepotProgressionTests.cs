@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Geometrie.Core;
 
 namespace Geometrie.Core.Tests;
@@ -40,7 +41,7 @@ public sealed class DepotProgressionTests : IDisposable
         Assert.Equal(progression.Score, resultat.Progression.Score);
         Assert.Equal(progression.Badges, resultat.Progression.Badges);
         Assert.Equal(1, resultat.Progression.ReussitesParForme["Triangle"]);
-        Assert.Equal(1, resultat.Progression.EtoilesAventure(1));
+        Assert.Equal(1, resultat.Progression.ReussitesNiveauAventure(1));
         Assert.False(File.Exists(Fichier + ".tmp"));
     }
 
@@ -85,6 +86,22 @@ public sealed class DepotProgressionTests : IDisposable
     }
 
     [Fact]
+    public void UneSauvegardeAbimeeNEstMiseDeCoteQuUneFois()
+    {
+        Directory.CreateDirectory(dossier);
+        File.WriteAllText(Fichier, "{ abîmée");
+
+        ResultatChargement premiere = new DepotProgression(Fichier).Charger();
+        ResultatChargement deuxieme = new DepotProgression(Fichier).Charger();
+
+        // Le fichier abîmé a été renommé : l'ouverture suivante repart de zéro sans refaire de copie.
+        Assert.Equal(EtatChargement.Recuperee, premiere.Etat);
+        Assert.Equal(EtatChargement.Nouvelle, deuxieme.Etat);
+        Assert.False(File.Exists(Fichier));
+        Assert.Single(Directory.GetFiles(dossier, "*.abimee-*.json"));
+    }
+
+    [Fact]
     public void UneSauvegardeTropGrandeEstMiseDeCoteSansEtreLue()
     {
         Directory.CreateDirectory(dossier);
@@ -118,20 +135,45 @@ public sealed class DepotProgressionTests : IDisposable
         Directory.CreateDirectory(dossier);
         File.WriteAllText(Fichier, "{}");
 
-        // Le fichier est verrouillé par un autre programme : impossible de le lire ou de le copier.
-        using (new FileStream(Fichier, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        using (InterdireLaLecture(Fichier))
         {
             var depot = new DepotProgression(Fichier);
             ResultatChargement resultat = depot.Charger();
 
-            if (OperatingSystem.IsWindows())
-            {
-                Assert.Equal(EtatChargement.Illisible, resultat.Etat);
-                Assert.False(depot.Sauvegarder(new Progression { Score = 1 }));
-            }
+            Assert.Equal(EtatChargement.Illisible, resultat.Etat);
+            Assert.False(depot.Sauvegarder(new Progression { Score = 1 }));
         }
 
         Assert.Equal("{}", File.ReadAllText(Fichier));
+    }
+
+    /// <summary>
+    /// Rend le fichier impossible à lire, à copier et à renommer. Sous Windows, un autre programme le garde
+    /// ouvert en exclusivité ; sous Linux, un tel verrou n'empêche rien : on retire les droits du fichier et
+    /// le droit d'écrire dans son dossier.
+    /// </summary>
+    private static IDisposable InterdireLaLecture(string fichier)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new FileStream(fichier, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+
+        string dossierDuFichier = Path.GetDirectoryName(Path.GetFullPath(fichier))!;
+        var droits = new RendreLesDroits(fichier, File.GetUnixFileMode(fichier), dossierDuFichier, File.GetUnixFileMode(dossierDuFichier));
+        File.SetUnixFileMode(fichier, UnixFileMode.None);
+        File.SetUnixFileMode(dossierDuFichier, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        return droits;
+    }
+
+    [UnsupportedOSPlatform("windows")]
+    private sealed class RendreLesDroits(string fichier, UnixFileMode droitsFichier, string dossierParent, UnixFileMode droitsDossier) : IDisposable
+    {
+        public void Dispose()
+        {
+            File.SetUnixFileMode(dossierParent, droitsDossier);
+            File.SetUnixFileMode(fichier, droitsFichier);
+        }
     }
 
     [Fact]

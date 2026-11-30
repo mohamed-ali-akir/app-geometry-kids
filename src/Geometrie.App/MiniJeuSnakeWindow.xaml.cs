@@ -23,8 +23,6 @@ namespace Geometrie
         private readonly DispatcherTimer timer;
         private readonly JeuSnake jeu = new();
 
-        public bool MiniJeuQuitte { get; private set; }
-
         public MiniJeuSnakeWindow()
         {
             InitializeComponent();
@@ -186,14 +184,12 @@ namespace Geometrie
 
         private void QuitterMiniJeuButton_Click(object sender, RoutedEventArgs e)
         {
-            MiniJeuQuitte = true;
             Close();
         }
 
         protected override void OnClosed(EventArgs e)
         {
             timer.Stop();
-            MiniJeuQuitte = true;
             base.OnClosed(e);
         }
     }
