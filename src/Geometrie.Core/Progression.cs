@@ -133,8 +133,6 @@ public class Progression
         return Math.Clamp(ReussitesAventure.GetValueOrDefault(niveau), 0, Aventure.ReussitesParMonde);
     }
 
-    public int EtoilesAventure(int niveau) => ReussitesNiveauAventure(niveau);
-
     public AventureResult EnregistrerReussiteAventure(int niveau)
     {
         bool dernierMonde = niveau == Aventure.NombreMondes;
