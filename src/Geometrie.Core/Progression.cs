@@ -179,10 +179,12 @@ public class Progression
         ReussitesAventure ??= [];
 
         Score = Math.Clamp(Score, 0, CompteurMax);
-        SerieActuelle = Math.Clamp(SerieActuelle, 0, CompteurMax);
-        MeilleureSerie = Math.Clamp(MeilleureSerie, SerieActuelle, CompteurMax);
         ExercicesValides = Math.Clamp(ExercicesValides, 0, CompteurMax);
         ReussitesParfaites = Math.Clamp(ReussitesParfaites, 0, ExercicesValides);
+
+        // Une série ne compte que des réussites parfaites : elle ne peut pas en avoir plus que le total.
+        SerieActuelle = Math.Clamp(SerieActuelle, 0, ReussitesParfaites);
+        MeilleureSerie = Math.Clamp(MeilleureSerie, SerieActuelle, ReussitesParfaites);
 
         // Une division plutôt qu'une boucle : un XP énorme dans le fichier ne bloque pas le chargement.
         XP = Math.Max(0, XP);
@@ -197,7 +199,7 @@ public class Progression
             .Where(badgesConnus.Contains)
             .Distinct()];
 
-        ReussitesParForme = NormaliserReussitesParForme(ReussitesParForme);
+        ReussitesParForme = NormaliserReussitesParForme(ReussitesParForme, ReussitesParfaites);
 
         foreach (int niveau in ReussitesAventure.Keys.ToList())
         {
@@ -211,14 +213,30 @@ public class Progression
             }
         }
 
+        // Un monde ne se joue qu'après tous les précédents : les étoiles d'un monde placé après un monde
+        // inachevé viennent d'un fichier modifié à la main, elles sont retirées.
+        bool mondesPrecedentsTermines = true;
+
+        for (int niveau = 1; niveau <= Aventure.NombreMondes; niveau++)
+        {
+            if (!mondesPrecedentsTermines)
+            {
+                ReussitesAventure.Remove(niveau);
+                continue;
+            }
+
+            mondesPrecedentsTermines = ReussitesNiveauAventure(niveau) >= Aventure.ReussitesParMonde;
+        }
+
         Version = VersionActuelle;
     }
 
     /// <summary>
-    /// Garde seulement les formes connues, avec des valeurs bornées. Une clé enregistrée avec l'ancien
-    /// encodage des accents (« CarrÃ© ») est réparée au lieu d'être perdue.
+    /// Garde seulement les formes connues, avec des valeurs bornées : une forme ne peut pas avoir plus de
+    /// réussites parfaites que le total. Une clé enregistrée avec l'ancien encodage des accents (« CarrÃ© »)
+    /// est réparée au lieu d'être perdue.
     /// </summary>
-    private static Dictionary<string, int> NormaliserReussitesParForme(Dictionary<string, int> reussites)
+    private static Dictionary<string, int> NormaliserReussitesParForme(Dictionary<string, int> reussites, int reussitesParfaites)
     {
         HashSet<string> formesConnues = [.. CatalogueFormes.Toutes.Select(forme => forme.Nom)];
         var resultat = new Dictionary<string, int>();
@@ -229,7 +247,7 @@ public class Progression
 
             if (formesConnues.Contains(forme))
             {
-                resultat[forme] = Math.Max(resultat.GetValueOrDefault(forme), Math.Clamp(valeur, 0, CompteurMax));
+                resultat[forme] = Math.Max(resultat.GetValueOrDefault(forme), Math.Clamp(valeur, 0, reussitesParfaites));
             }
         }
 
