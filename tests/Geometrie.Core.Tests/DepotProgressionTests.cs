@@ -86,6 +86,22 @@ public sealed class DepotProgressionTests : IDisposable
     }
 
     [Fact]
+    public void UneSauvegardeAbimeeNEstMiseDeCoteQuUneFois()
+    {
+        Directory.CreateDirectory(dossier);
+        File.WriteAllText(Fichier, "{ abîmée");
+
+        ResultatChargement premiere = new DepotProgression(Fichier).Charger();
+        ResultatChargement deuxieme = new DepotProgression(Fichier).Charger();
+
+        // Le fichier abîmé a été renommé : l'ouverture suivante repart de zéro sans refaire de copie.
+        Assert.Equal(EtatChargement.Recuperee, premiere.Etat);
+        Assert.Equal(EtatChargement.Nouvelle, deuxieme.Etat);
+        Assert.False(File.Exists(Fichier));
+        Assert.Single(Directory.GetFiles(dossier, "*.abimee-*.json"));
+    }
+
+    [Fact]
     public void UneSauvegardeTropGrandeEstMiseDeCoteSansEtreLue()
     {
         Directory.CreateDirectory(dossier);
@@ -132,8 +148,9 @@ public sealed class DepotProgressionTests : IDisposable
     }
 
     /// <summary>
-    /// Rend le fichier impossible à lire et à copier. Sous Windows, un autre programme le garde ouvert en
-    /// exclusivité ; sous Linux, un tel verrou n'empêche pas la lecture : on retire tous les droits du fichier.
+    /// Rend le fichier impossible à lire, à copier et à renommer. Sous Windows, un autre programme le garde
+    /// ouvert en exclusivité ; sous Linux, un tel verrou n'empêche rien : on retire les droits du fichier et
+    /// le droit d'écrire dans son dossier.
     /// </summary>
     private static IDisposable InterdireLaLecture(string fichier)
     {
@@ -142,15 +159,21 @@ public sealed class DepotProgressionTests : IDisposable
             return new FileStream(fichier, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         }
 
-        UnixFileMode droits = File.GetUnixFileMode(fichier);
+        string dossierDuFichier = Path.GetDirectoryName(Path.GetFullPath(fichier))!;
+        var droits = new RendreLesDroits(fichier, File.GetUnixFileMode(fichier), dossierDuFichier, File.GetUnixFileMode(dossierDuFichier));
         File.SetUnixFileMode(fichier, UnixFileMode.None);
-        return new RendreLesDroits(fichier, droits);
+        File.SetUnixFileMode(dossierDuFichier, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        return droits;
     }
 
     [UnsupportedOSPlatform("windows")]
-    private sealed class RendreLesDroits(string fichier, UnixFileMode droits) : IDisposable
+    private sealed class RendreLesDroits(string fichier, UnixFileMode droitsFichier, string dossierParent, UnixFileMode droitsDossier) : IDisposable
     {
-        public void Dispose() => File.SetUnixFileMode(fichier, droits);
+        public void Dispose()
+        {
+            File.SetUnixFileMode(dossierParent, droitsDossier);
+            File.SetUnixFileMode(fichier, droitsFichier);
+        }
     }
 
     [Fact]
