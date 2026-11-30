@@ -79,7 +79,7 @@ Les formes gardent les noms de la première version du projet. Pour les lire :
 La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`.
 
 - L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit.
-- Si le fichier est abîmé, une copie `progression.abimee-<date>.json` est gardée avant de repartir de zéro : rien n'est perdu définitivement.
+- Si le fichier est abîmé, il est renommé en `progression.abimee-<date>.json` avant de repartir de zéro : rien n'est perdu définitivement, et l'ouverture suivante ne refait pas de copie.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
 - Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
