@@ -236,7 +236,10 @@ namespace Geometrie
                 return;
             }
 
-            Progression.Reinitialiser();
+            session.RemettreProgressionAZero();
+            EffacerExercice();
+            AfficherFormeChoisie();
+            MettreAJourMascotte(null);
             string sauvegarde = Sauvegarder();
             MettreAJourProgression();
             AfficherResultat($"La progression est remise à zéro. Nouveau départ !{sauvegarde}", Couleurs.Info);
