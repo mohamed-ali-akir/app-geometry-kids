@@ -24,7 +24,7 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - `src/Geometrie.App/` : application WPF (`MainWindow`, `ModeAventureWindow`, `MiniJeuSnakeWindow`, `Couleurs`).
 - `src/Geometrie.Core/` : bibliothèque métier.
   - `ClasseCalcul` et ses classes filles : les formes. La classe mère déclare `Perimetre()`, `Surface()`, `Init()` et `Valider()`, chaque forme les redéfinit : l'interface n'a plus besoin de savoir de quelle forme il s'agit pour calculer.
-  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois.
+  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois pour le Core. L'interface recopie encore les libellés et icônes des boutons de forme (`MainWindow.xaml`), le nom du badge « Petit filou » dans les messages du mini-jeu et les « 3 étoiles » de la carte d'aventure.
   - `SessionExercice` : déroulement d'une séance (exercice en cours, défi rapide, Mode Aventure, indice).
   - `Progression` : score, XP, niveaux, badges et étoiles.
   - `DepotProgression` : lecture et écriture de la sauvegarde.

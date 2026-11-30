@@ -75,7 +75,7 @@ tests/
 | Élément du Core | Rôle |
 |---|---|
 | `ClasseCalcul` → `ClasseAvecAngle` / `ClasseRond` → formes | Hiérarchie de classes abstraites : chaque forme calcule son périmètre et sa surface, se génère au hasard et valide ses dimensions |
-| `CatalogueFormes`, `CatalogueBadges`, `Aventure` | Noms, formules, icônes, badges et mondes au même endroit (plus de chaînes recopiées dans l'interface) |
+| `CatalogueFormes`, `CatalogueBadges`, `Aventure` | Noms, formules, icônes, badges et mondes définis au même endroit pour le Core. L'interface en recopie encore une partie : libellés et icônes des boutons de forme (`MainWindow.xaml`), nom du badge « Petit filou » et « 3 étoiles » dans quelques messages |
 | `SessionExercice` | Déroulement d'une séance : exercice en cours, défi rapide, Mode Aventure, indice, anti-triche |
 | `Progression` | Score, XP, niveaux, badges, étoiles ; `Normaliser()` répare une sauvegarde incohérente |
 | `DepotProgression` | Lecture et écriture sûres de la sauvegarde |
