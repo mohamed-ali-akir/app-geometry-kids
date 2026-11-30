@@ -135,7 +135,7 @@ public class ProgressionTests
 
         AventureResult premiere = progression.EnregistrerReussiteAventure(1);
         Assert.True(premiere.EtoileGagnee);
-        Assert.Equal(1, progression.EtoilesAventure(1));
+        Assert.Equal(1, progression.ReussitesNiveauAventure(1));
 
         progression.EnregistrerReussiteAventure(1);
         AventureResult troisieme = progression.EnregistrerReussiteAventure(1);
@@ -145,7 +145,7 @@ public class ProgressionTests
 
         AventureResult enTrop = progression.EnregistrerReussiteAventure(1);
         Assert.False(enTrop.EtoileGagnee);
-        Assert.Equal(3, progression.EtoilesAventure(1));
+        Assert.Equal(3, progression.ReussitesNiveauAventure(1));
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class ProgressionTests
         AventureResult resultat = progression.EnregistrerReussiteAventure(3);
 
         Assert.False(resultat.EtoileGagnee);
-        Assert.Equal(0, progression.EtoilesAventure(3));
+        Assert.Equal(0, progression.ReussitesNiveauAventure(3));
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class ProgressionTests
         Assert.Equal(0, progression.XP);
         Assert.Equal(0, progression.SerieActuelle);
         Assert.Empty(progression.Badges);
-        Assert.Equal(0, progression.EtoilesAventure(1));
+        Assert.Equal(0, progression.ReussitesNiveauAventure(1));
         Assert.False(progression.NiveauAventureDebloque(2));
     }
 
@@ -222,8 +222,9 @@ public class ProgressionTests
         Assert.Equal(0, progression.Score);
         Assert.Equal(3, progression.Niveau);
         Assert.Equal(50, progression.XP);
-        Assert.Equal(4, progression.MeilleureSerie);
         Assert.Equal(3, progression.ReussitesParfaites);
+        Assert.Equal(3, progression.SerieActuelle);
+        Assert.Equal(3, progression.MeilleureSerie);
         Assert.Equal([CatalogueBadges.TroisBonnesReponses, CatalogueBadges.Serie3], progression.Badges);
         Assert.Equal(0, progression.ReussitesParForme["Carré"]);
         Assert.Equal(3, progression.ReussitesAventure[1]);
@@ -233,7 +234,15 @@ public class ProgressionTests
     [Fact]
     public void NormaliserBorneLesCompteursEnormesSansBoucler()
     {
-        var progression = new Progression { Score = int.MaxValue, Niveau = int.MaxValue, XP = int.MaxValue, MeilleureSerie = int.MaxValue };
+        var progression = new Progression
+        {
+            Score = int.MaxValue,
+            Niveau = int.MaxValue,
+            XP = int.MaxValue,
+            ExercicesValides = int.MaxValue,
+            ReussitesParfaites = int.MaxValue,
+            MeilleureSerie = int.MaxValue,
+        };
 
         progression.Normaliser();
 
@@ -253,6 +262,8 @@ public class ProgressionTests
     {
         var progression = new Progression
         {
+            ExercicesValides = int.MaxValue,
+            ReussitesParfaites = int.MaxValue,
             ReussitesParForme = new() { ["CarrÃ©"] = 2, ["Hexagone"] = 5, ["Triangle"] = 1, ["Cercle"] = int.MaxValue },
         };
 
@@ -262,6 +273,61 @@ public class ProgressionTests
         Assert.Equal(2, progression.ReussitesParForme["Carré"]);
         Assert.Equal(1, progression.ReussitesParForme["Triangle"]);
         Assert.Equal(Progression.CompteurMax, progression.ReussitesParForme["Cercle"]);
+    }
+
+    [Fact]
+    public void NormaliserRelieLesSeriesEtLesFormesAuxExercicesValides()
+    {
+        var progression = new Progression
+        {
+            ExercicesValides = 2,
+            ReussitesParfaites = 2,
+            SerieActuelle = 50,
+            MeilleureSerie = 80,
+            ReussitesParForme = new() { ["Carré"] = 40, ["Cercle"] = 1 },
+        };
+
+        progression.Normaliser();
+
+        Assert.Equal(2, progression.SerieActuelle);
+        Assert.Equal(2, progression.MeilleureSerie);
+        Assert.Equal(2, progression.ReussitesParForme["Carré"]);
+        Assert.Equal(1, progression.ReussitesParForme["Cercle"]);
+    }
+
+    [Fact]
+    public void NormaliserRetireLesEtoilesDUnMondeQuiSuitUnMondeInacheve()
+    {
+        // Fichier modifié à la main : le monde 4 a des étoiles alors que le monde 2 n'est pas terminé.
+        var progression = new Progression
+        {
+            ReussitesAventure = new() { [1] = 3, [2] = 1, [3] = 3, [4] = 2 },
+        };
+
+        progression.Normaliser();
+
+        Assert.Equal(3, progression.ReussitesNiveauAventure(1));
+        Assert.Equal(1, progression.ReussitesNiveauAventure(2));
+        Assert.False(progression.ReussitesAventure.ContainsKey(3));
+        Assert.False(progression.ReussitesAventure.ContainsKey(4));
+        Assert.True(progression.NiveauAventureDebloque(2));
+        Assert.False(progression.NiveauAventureDebloque(3));
+        Assert.False(progression.NiveauAventureDebloque(4));
+    }
+
+    [Fact]
+    public void NormaliserGardeUneAventureJoueeDansLOrdre()
+    {
+        var progression = new Progression
+        {
+            ReussitesAventure = new() { [1] = 3, [2] = 3, [3] = 2 },
+        };
+
+        progression.Normaliser();
+
+        Assert.Equal(2, progression.ReussitesNiveauAventure(3));
+        Assert.True(progression.NiveauAventureDebloque(3));
+        Assert.False(progression.NiveauAventureDebloque(4));
     }
 
     [Fact]

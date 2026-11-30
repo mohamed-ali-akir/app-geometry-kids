@@ -131,7 +131,7 @@ public class SessionExerciceTests
         Assert.True(resultat.ToutCorrect);
         Assert.True(resultat.DimensionsModifiees);
         Assert.Null(resultat.Aventure);
-        Assert.Equal(0, session.Progression.EtoilesAventure(1));
+        Assert.Equal(0, session.Progression.ReussitesNiveauAventure(1));
         Assert.Equal(1, session.NiveauAventure);
     }
 
@@ -176,5 +176,28 @@ public class SessionExerciceTests
         Assert.Null(session.NiveauAventure);
         Assert.Null(session.ExerciceEnCours);
         Assert.Equal(ModeExercice.Libre, session.Mode);
+    }
+
+    [Fact]
+    public void RemettreLaProgressionAZeroAbandonneLAventureEnCours()
+    {
+        var progression = new Progression();
+        for (int i = 0; i < Aventure.ReussitesParMonde; i++)
+        {
+            progression.EnregistrerReussiteAventure(1);
+        }
+
+        SessionExercice session = NouvelleSession(progression);
+        Assert.NotNull(session.LancerAventure(2));
+
+        session.RemettreProgressionAZero();
+
+        // Le monde 2 est de nouveau verrouillé : la séance ne doit plus s'y trouver.
+        Assert.False(progression.NiveauAventureDebloque(2));
+        Assert.Null(session.NiveauAventure);
+        Assert.Null(session.FormeChoisie);
+        Assert.Null(session.ExerciceEnCours);
+        Assert.Equal(ModeExercice.Libre, session.Mode);
+        Assert.Equal(0, progression.Score);
     }
 }

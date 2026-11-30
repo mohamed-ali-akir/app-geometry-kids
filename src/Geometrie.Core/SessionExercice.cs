@@ -78,6 +78,16 @@ public sealed class SessionExercice
         dernierExerciceRecompense = null;
     }
 
+    /// <summary>
+    /// Remet la progression à zéro et abandonne la séance : sinon un monde d'aventure en cours resterait
+    /// actif alors qu'il est de nouveau verrouillé (« Suivant » répondrait « monde encore verrouillé »).
+    /// </summary>
+    public void RemettreProgressionAZero()
+    {
+        Progression.Reinitialiser();
+        Reinitialiser();
+    }
+
     /// <summary>Nouvel exercice sur la forme choisie (ou le suivant du monde en cours, en Mode Aventure).</summary>
     public ClasseCalcul? Generer()
     {
