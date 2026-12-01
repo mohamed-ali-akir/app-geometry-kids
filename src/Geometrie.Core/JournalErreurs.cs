@@ -12,6 +12,12 @@ public sealed class JournalErreurs
     /// <summary>Taille à partir de laquelle le journal est mis de côté : 256 Ko, des centaines d'erreurs.</summary>
     public const long TailleMax = 256 * 1024;
 
+    /// <summary>
+    /// Une erreur d'un autre fil (AppDomain.UnhandledException) peut arriver pendant que l'interface écrit la
+    /// sienne : sans verrou, le second fil trouvait le fichier déjà ouvert et son erreur était perdue.
+    /// </summary>
+    private readonly Lock verrou = new();
+
     public JournalErreurs(string fichier)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fichier);
@@ -34,23 +40,26 @@ public sealed class JournalErreurs
             return false;
         }
 
-        try
+        lock (verrou)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Fichier))!);
-
-            if (File.Exists(Fichier) && new FileInfo(Fichier).Length >= TailleMax)
+            try
             {
-                File.Move(Fichier, FichierAncien, overwrite: true);
-            }
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Fichier))!);
 
-            string horodatage = (quand ?? DateTime.Now).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-            File.AppendAllText(Fichier, $"[{horodatage}] {erreur}{Environment.NewLine}{Environment.NewLine}");
-            return true;
-        }
-        catch (Exception erreurJournal) when (erreurJournal is IOException or UnauthorizedAccessException)
-        {
-            // Impossible d'écrire le journal : on n'empêche pas l'application de continuer pour autant.
-            return false;
+                if (File.Exists(Fichier) && new FileInfo(Fichier).Length >= TailleMax)
+                {
+                    File.Move(Fichier, FichierAncien, overwrite: true);
+                }
+
+                string horodatage = (quand ?? DateTime.Now).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+                File.AppendAllText(Fichier, $"[{horodatage}] {erreur}{Environment.NewLine}{Environment.NewLine}");
+                return true;
+            }
+            catch (Exception erreurJournal) when (erreurJournal is IOException or UnauthorizedAccessException)
+            {
+                // Impossible d'écrire le journal : on n'empêche pas l'application de continuer pour autant.
+                return false;
+            }
         }
     }
 }

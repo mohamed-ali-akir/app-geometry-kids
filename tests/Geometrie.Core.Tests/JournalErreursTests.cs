@@ -46,6 +46,26 @@ public sealed class JournalErreursTests : IDisposable
     }
 
     [Fact]
+    public void DesErreursDePlusieursFilsSontToutesNotees()
+    {
+        var journal = new JournalErreurs(Fichier);
+        const int nombre = 200;
+        int ecrites = 0;
+
+        Parallel.For(0, nombre, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
+        {
+            if (journal.Ecrire(new InvalidOperationException($"erreur-{i}-fin")))
+            {
+                Interlocked.Increment(ref ecrites);
+            }
+        });
+
+        Assert.Equal(nombre, ecrites);
+        string contenu = File.ReadAllText(Fichier);
+        Assert.All(Enumerable.Range(0, nombre), i => Assert.Contains($"erreur-{i}-fin", contenu, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void UnDisqueQuiRefuseNeFaitPasPlanter()
     {
         // Le chemin du journal est occupé par un dossier : l'écriture échoue.
