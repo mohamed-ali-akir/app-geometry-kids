@@ -64,7 +64,9 @@ public sealed class JeuSnake
     /// <summary>Remet le serpent au milieu de la grille, vers la droite, avec un score nul.</summary>
     public void Demarrer()
     {
-        int milieuX = TailleGrille / 2 - 1;
+        // Au moins 2 : la queue est 2 cases derrière la tête. Sur une grille de 4 ou 5 cases,
+        // TailleGrille / 2 - 1 vaut 1 et plaçait la queue hors de la grille (X = -1).
+        int milieuX = Math.Max(TailleGrille / 2 - 1, 2);
         int milieuY = TailleGrille / 2;
 
         serpent.Clear();

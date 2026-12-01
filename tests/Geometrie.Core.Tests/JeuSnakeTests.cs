@@ -126,6 +126,27 @@ public class JeuSnakeTests
         var jeu = new JeuSnake(new Random(1), tailleGrille: 4, nombrePommes: 20);
 
         Assert.Equal(13, jeu.Pommes.Count);
+        Assert.All(jeu.Serpent, partie => Assert.InRange(partie.X, 0, 3));
+        Assert.Equal(16, jeu.Serpent.Concat(jeu.Pommes).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void SurUnePetiteGrilleLeSerpentEstEntierementDedans(int taille)
+    {
+        var jeu = new JeuSnake(new Random(1), tailleGrille: taille, nombrePommes: 0);
+
+        Assert.Equal(3, jeu.Serpent.Distinct().Count());
+        Assert.All(jeu.Serpent, partie =>
+        {
+            Assert.InRange(partie.X, 0, taille - 1);
+            Assert.InRange(partie.Y, 0, taille - 1);
+        });
+
+        // La tête a encore au moins une case devant elle.
+        Assert.Equal(ResultatDeplacement.Avance, jeu.Avancer());
     }
 
     [Fact]

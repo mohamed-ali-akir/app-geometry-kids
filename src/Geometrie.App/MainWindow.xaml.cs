@@ -141,7 +141,8 @@ namespace Geometrie
 
             if (resultat.ToutCorrect)
             {
-                string serieMessage = MessagesJeu.Serie(Progression.SerieActuelle);
+                // Un exercice déjà compté ne change pas la série : pas de « Super série ! » une seconde fois.
+                string serieMessage = resultat.DejaCompte ? string.Empty : MessagesJeu.Serie(Progression.SerieActuelle);
                 bool nouveauBadge = resultat.Progression?.NouveauxBadges.Count > 0 || resultat.Aventure?.BadgeDebloque == true;
                 AfficherResultat($"{message}{progressionMessage}{serieMessage}", nouveauBadge ? Couleurs.Badge : Couleurs.Succes);
                 return;
@@ -204,7 +205,7 @@ namespace Geometrie
             // Le badge récompense la découverte du mini-jeu : il est donné dès que sa fenêtre se ferme.
             miniJeu.ShowDialog();
 
-            if (!Progression.DebloquerPetitFilou())
+            if (Progression.DebloquerPetitFilou() is not IReadOnlyList<string> badges)
             {
                 MascotteTextBlock.Text = "Le mini-jeu secret est toujours là si tu veux faire une pause.";
                 AfficherResultat("Tu as retrouvé le mini-jeu secret ! Le badge Petit filou est déjà débloqué.", Couleurs.Info);
@@ -214,8 +215,13 @@ namespace Geometrie
             string sauvegarde = Sauvegarder();
             MettreAJourProgression();
             MascotteTextBlock.Text = "Géo le robot a vu ton clin d'oeil secret ! Badge Petit filou débloqué.";
+
+            // Le niveau gagné peut débloquer « Niveau 5 » : il est annoncé aussi.
+            string autresBadges = string.Concat(badges
+                .Where(badge => badge != CatalogueBadges.PetitFilou)
+                .Select(badge => $"\nNouveau badge débloqué ! {CatalogueBadges.Icone(badge)} {badge}"));
             AfficherResultat(
-                $"{CatalogueBadges.Icone(CatalogueBadges.PetitFilou)} Badge secret débloqué : Petit filou ! Tu gagnes aussi +1 niveau, une seule fois.{sauvegarde}",
+                $"{CatalogueBadges.Icone(CatalogueBadges.PetitFilou)} Badge secret débloqué : Petit filou ! Tu gagnes aussi +1 niveau, une seule fois.{autresBadges}{sauvegarde}",
                 Couleurs.Badge);
         }
 
@@ -278,8 +284,7 @@ namespace Geometrie
             AfficherExercice(
                 exercice,
                 $"Mode Aventure : {monde} ! Réussis l'exercice pour gagner une étoile. Ensuite, clique sur Suivant.");
-            MascotteTextBlock.Text =
-                $"Bienvenue dans {monde}. Objectif : {Aventure.ReussitesParMonde} réussites pour ouvrir le monde suivant !";
+            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau);
         }
 
         /// <summary>

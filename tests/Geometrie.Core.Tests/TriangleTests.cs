@@ -81,6 +81,16 @@ public class TriangleTests
     }
 
     [Fact]
+    public void UnTrianglePresquePlatNeDemandePasUneHauteurDe0()
+    {
+        // Base 2, côtés 1 et 1,00001 : la vraie hauteur vaut environ 0,004, arrondie à « 0 ».
+        var triangle = new ClasseTriangle { UneValeur = 2, C1 = 1, C2 = 1.00001, Haut = 1 };
+
+        Assert.True(triangle.EstCoherent());
+        Assert.Equal("Avec ces trois côtés, le triangle est presque plat : choisis des côtés moins allongés.", triangle.Valider());
+    }
+
+    [Fact]
     public void UneHauteurArrondieEstAcceptee()
     {
         // Triangle équilatéral de côté 5 : hauteur ≈ 4,33.

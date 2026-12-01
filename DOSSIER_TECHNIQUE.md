@@ -83,11 +83,11 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
 - Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
-- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus, séries ou réussites par forme plus nombreuses que les exercices réussis, étoiles d'un monde d'aventure placé après un monde inachevé) et migre les anciennes sauvegardes (ancien encodage des accents). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
+- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus, séries plus longues que le nombre d'exercices réussis, réussites par forme dont la somme le dépasse, étoiles d'un monde d'aventure placé après un monde inachevé) et migre les anciennes sauvegardes (ancien encodage des accents, dans les noms des badges comme des formes). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
 
 ## Anti-triche
 
-Un exercice n'est compté qu'une fois. Le bonus du défi rapide et les étoiles du Mode Aventure ne sont donnés que si l'enfant garde les dimensions proposées : il ne peut pas les remplacer par des valeurs plus faciles.
+Un exercice n'est compté qu'une fois par séance : la séance retient tous les exercices déjà récompensés, pas seulement le dernier (alterner deux exercices ne rapporte rien). Un exercice proposé par l'application compte toujours, même si le hasard redonne des dimensions déjà vues. Le bonus du défi rapide et les étoiles du Mode Aventure ne sont donnés que si l'enfant garde les dimensions proposées : il ne peut pas les remplacer par des valeurs plus faciles.
 
 ## Fonctionnalités ludiques
 
