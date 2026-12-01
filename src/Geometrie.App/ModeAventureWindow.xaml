@@ -20,13 +20,13 @@
             <Setter Property="Foreground" Value="#203040"/>
         </Style>
 
-        <Style TargetType="Button">
+        <!-- Modèle arrondi et focus visible : style BoutonArrondi de App.xaml. -->
+        <Style TargetType="Button" BasedOn="{StaticResource BoutonArrondi}">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="MinHeight" Value="38"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="Margin" Value="0,8,0,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="#75BBD4"/>
             <Setter Property="Background" Value="#E7F6FF"/>

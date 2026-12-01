@@ -18,19 +18,26 @@
             <Setter Property="Foreground" Value="#203040"/>
         </Style>
 
-        <Style TargetType="Button">
+        <!-- Modèle arrondi et focus visible : style BoutonArrondi de App.xaml. -->
+        <Style TargetType="Button" BasedOn="{StaticResource BoutonArrondi}">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="MinHeight" Value="38"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="2"/>
             <Setter Property="BorderBrush" Value="#75BBD4"/>
             <Setter Property="Background" Value="#E7F6FF"/>
         </Style>
     </Window.Resources>
 
+    <!-- La fenêtre ne se redimensionne pas : sur un petit écran, Ecran.AjusterTailleDeDepart la raccourcit et
+         la grille de jeu, de taille fixe, poussait les boutons Rejouer et Quitter hors de la fenêtre. Une barre
+         de défilement apparaît alors à la place. Les flèches restent au serpent : Window_PreviewKeyDown les
+         prend avant le ScrollViewer. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  Focusable="False">
     <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -95,4 +102,5 @@
                     Click="QuitterMiniJeuButton_Click"/>
         </StackPanel>
     </Grid>
+    </ScrollViewer>
 </Window>
