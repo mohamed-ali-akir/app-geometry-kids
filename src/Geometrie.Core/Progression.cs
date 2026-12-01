@@ -197,7 +197,7 @@ public class Progression
         HashSet<string> badgesConnus = [.. CatalogueBadges.Tous.Select(badge => badge.Nom)];
         Badges = [.. Badges
             .OfType<string>()
-            .Select(badge => badge.Replace("3 bonnes rÃ©ponses", CatalogueBadges.TroisBonnesReponses, StringComparison.OrdinalIgnoreCase))
+            .Select(badge => ReparerEncodage(badge, badgesConnus))
             .Where(badgesConnus.Contains)
             .Distinct()];
 
@@ -234,27 +234,46 @@ public class Progression
     }
 
     /// <summary>
-    /// Garde seulement les formes connues, avec des valeurs bornées : une forme ne peut pas avoir plus de
-    /// réussites parfaites que le total. Une clé enregistrée avec l'ancien encodage des accents (« CarrÃ© »)
+    /// Garde seulement les formes connues, avec des valeurs bornées : ensemble, les formes ne peuvent pas avoir
+    /// plus de réussites parfaites que le total. Si elles en ont trop, les plus grandes valeurs (les plus
+    /// suspectes) sont réduites d'abord. Une clé enregistrée avec l'ancien encodage des accents (« CarrÃ© »)
     /// est réparée au lieu d'être perdue.
     /// </summary>
     private static Dictionary<string, int> NormaliserReussitesParForme(Dictionary<string, int> reussites, int reussitesParfaites)
     {
         HashSet<string> formesConnues = [.. CatalogueFormes.Toutes.Select(forme => forme.Nom)];
-        var resultat = new Dictionary<string, int>();
+        var lues = new Dictionary<string, int>();
 
         foreach ((string cle, int valeur) in reussites)
         {
-            string forme = formesConnues.Contains(cle) ? cle : Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(cle));
+            string forme = ReparerEncodage(cle, formesConnues);
 
             if (formesConnues.Contains(forme))
             {
-                resultat[forme] = Math.Max(resultat.GetValueOrDefault(forme), Math.Clamp(valeur, 0, reussitesParfaites));
+                lues[forme] = Math.Max(lues.GetValueOrDefault(forme), Math.Clamp(valeur, 0, reussitesParfaites));
             }
+        }
+
+        var resultat = new Dictionary<string, int>();
+        int restant = reussitesParfaites;
+
+        // OrderBy est stable : à valeur égale, l'ordre du catalogue décide, le résultat ne dépend pas du fichier.
+        foreach (InfosForme forme in CatalogueFormes.Toutes.Where(forme => lues.ContainsKey(forme.Nom)).OrderBy(forme => lues[forme.Nom]))
+        {
+            int valeur = Math.Min(lues[forme.Nom], restant);
+            resultat[forme.Nom] = valeur;
+            restant -= valeur;
         }
 
         return resultat;
     }
+
+    /// <summary>
+    /// Répare un nom enregistré avec l'ancien encodage des accents (« SÃ©rie de 3 » au lieu de « Série de 3 »).
+    /// Un nom déjà connu est gardé tel quel.
+    /// </summary>
+    private static string ReparerEncodage(string nom, HashSet<string> nomsConnus) =>
+        nomsConnus.Contains(nom) ? nom : Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(nom));
 
     private List<string> DebloquerBadges()
     {

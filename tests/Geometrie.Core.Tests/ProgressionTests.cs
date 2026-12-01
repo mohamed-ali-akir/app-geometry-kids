@@ -1,3 +1,4 @@
+using System.Text;
 using Geometrie.Core;
 
 namespace Geometrie.Core.Tests;
@@ -272,7 +273,9 @@ public class ProgressionTests
         Assert.Equal(3, progression.ReussitesParForme.Count);
         Assert.Equal(2, progression.ReussitesParForme["Carré"]);
         Assert.Equal(1, progression.ReussitesParForme["Triangle"]);
-        Assert.Equal(Progression.CompteurMax, progression.ReussitesParForme["Cercle"]);
+
+        // La somme ne dépasse pas le total : la plus grande valeur cède la place aux autres.
+        Assert.Equal(Progression.CompteurMax - 3, progression.ReussitesParForme["Cercle"]);
     }
 
     [Fact]
@@ -291,8 +294,29 @@ public class ProgressionTests
 
         Assert.Equal(2, progression.SerieActuelle);
         Assert.Equal(2, progression.MeilleureSerie);
-        Assert.Equal(2, progression.ReussitesParForme["Carré"]);
+
+        // 2 réussites parfaites en tout : Carré (40, la valeur suspecte) est réduit, Cercle garde la sienne.
+        Assert.Equal(1, progression.ReussitesParForme["Carré"]);
         Assert.Equal(1, progression.ReussitesParForme["Cercle"]);
+        Assert.Equal(progression.ReussitesParfaites, progression.ReussitesParForme.Values.Sum());
+    }
+
+    [Fact]
+    public void NormaliserRepareLAncienEncodageDeTousLesBadges()
+    {
+        // Les anciennes sauvegardes écrivaient les accents en Latin-1 : « Série de 3 » devenait « SÃ©rie de 3 ».
+        string[] accentues = [CatalogueBadges.TroisBonnesReponses, CatalogueBadges.Serie3, CatalogueBadges.Serie5, CatalogueBadges.Expert(TypeForme.Carre)];
+        var progression = new Progression
+        {
+            ExercicesValides = 10,
+            ReussitesParfaites = 10,
+            MeilleureSerie = 5,
+            Badges = [.. accentues.Select(badge => Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(badge)))],
+        };
+
+        progression.Normaliser();
+
+        Assert.Equal(accentues, progression.Badges);
     }
 
     [Fact]

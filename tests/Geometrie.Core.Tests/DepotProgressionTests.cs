@@ -54,8 +54,10 @@ public sealed class DepotProgressionTests : IDisposable
               "Score": 40,
               "Niveau": 2,
               "XP": 20,
+              "ExercicesValides": 5,
+              "ReussitesParfaites": 3,
               "Badges": ["Premier exercice", "3 bonnes rÃ©ponses"],
-              "ReussitesParForme": { "Carré": 3 }
+              "ReussitesParForme": { "CarrÃ©": 3 }
             }
             """);
 
@@ -64,6 +66,7 @@ public sealed class DepotProgressionTests : IDisposable
         Assert.Equal(EtatChargement.Chargee, resultat.Etat);
         Assert.Equal(40, resultat.Progression.Score);
         Assert.Equal([CatalogueBadges.PremierExercice, CatalogueBadges.TroisBonnesReponses], resultat.Progression.Badges);
+        Assert.Equal(3, resultat.Progression.ReussitesParForme["Carré"]);
         Assert.Empty(resultat.Progression.ReussitesAventure);
     }
 
