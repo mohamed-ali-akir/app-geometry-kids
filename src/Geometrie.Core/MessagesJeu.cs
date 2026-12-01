@@ -99,6 +99,13 @@ public static class MessagesJeu
         return message;
     }
 
+    /// <summary>Mot de la mascotte à l'entrée d'un monde : le dernier monde n'en ouvre pas d'autre, il termine l'aventure.</summary>
+    public static string ObjectifMonde(int niveau)
+    {
+        string objectif = niveau == Core.Aventure.NombreMondes ? "terminer l'aventure" : "ouvrir le monde suivant";
+        return $"Bienvenue dans {Core.Aventure.NomDansUnePhrase(niveau)}. Objectif : {Core.Aventure.ReussitesParMonde} réussites pour {objectif} !";
+    }
+
     /// <summary>Petit mot quand la série atteint 3 ou 5 réussites, sinon une chaîne vide.</summary>
     public static string Serie(int serieActuelle) => serieActuelle switch
     {

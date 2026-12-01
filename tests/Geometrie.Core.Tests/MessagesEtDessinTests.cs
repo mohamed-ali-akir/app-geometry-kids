@@ -27,6 +27,13 @@ public class MessagesEtDessinTests
     }
 
     [Fact]
+    public void LObjectifDuDernierMondeEstDeTerminerLAventure()
+    {
+        Assert.EndsWith("pour ouvrir le monde suivant !", MessagesJeu.ObjectifMonde(1));
+        Assert.EndsWith("pour terminer l'aventure !", MessagesJeu.ObjectifMonde(Aventure.NombreMondes));
+    }
+
+    [Fact]
     public void LeMessageDeProgressionAccordeEtListeLesBadges()
     {
         Assert.Equal("\n+5 points et +10 XP", MessagesJeu.Progression(new ProgressionResult(5, 10, false, [])));
