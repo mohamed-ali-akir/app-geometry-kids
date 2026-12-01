@@ -144,9 +144,11 @@ public class Progression
 
         int avant = ReussitesNiveauAventure(niveau);
 
+        // Monde rejoué alors qu'il a déjà ses étoiles : rien ne change. Même pour le dernier monde,
+        // l'aventure n'est pas « terminée » une seconde fois (sinon l'enfant en sortait dès le premier exercice).
         if (avant >= Aventure.ReussitesParMonde)
         {
-            return new AventureResult(niveau, avant, false, false, dernierMonde, false);
+            return new AventureResult(niveau, avant, false, false, false, false);
         }
 
         int apres = avant + 1;

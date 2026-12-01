@@ -155,6 +155,33 @@ public class SessionExerciceTests
     }
 
     [Fact]
+    public void RejouerLeDernierMondeDejaTermineResteDansLAventure()
+    {
+        var progression = new Progression();
+        for (int niveau = 1; niveau <= Aventure.NombreMondes; niveau++)
+        {
+            for (int i = 0; i < Aventure.ReussitesParMonde; i++)
+            {
+                progression.EnregistrerReussiteAventure(niveau);
+            }
+        }
+
+        SessionExercice session = NouvelleSession(progression);
+        ClasseCalcul exercice = session.LancerAventure(Aventure.NombreMondes)!;
+
+        ResultatValidation resultat = RepondreJuste(session, exercice);
+
+        Assert.False(resultat.Aventure!.EtoileGagnee);
+        Assert.False(resultat.Aventure.AventureTerminee);
+        Assert.Equal(Aventure.NombreMondes, session.NiveauAventure);
+        Assert.Equal(ModeExercice.Aventure, session.Mode);
+
+        // « Suivant » propose un autre exercice du même monde.
+        Assert.NotNull(session.Generer());
+        Assert.Equal(Aventure.NombreMondes, session.NiveauAventure);
+    }
+
+    [Fact]
     public void LAventurePasseAuMondeSuivantApresTroisReussites()
     {
         SessionExercice session = NouvelleSession();
