@@ -99,18 +99,20 @@ public class Progression
         ReussitesAventure.Clear();
     }
 
-    /// <summary>Badge du mini-jeu secret : il donne aussi un niveau, une seule fois.</summary>
-    public bool DebloquerPetitFilou()
+    /// <summary>
+    /// Badge du mini-jeu secret : il donne aussi un niveau, une seule fois. Renvoie les badges débloqués
+    /// (Petit filou, plus « Niveau 5 » si ce niveau l'atteint), ou null si le badge était déjà là.
+    /// </summary>
+    public IReadOnlyList<string>? DebloquerPetitFilou()
     {
         if (Badges.Contains(CatalogueBadges.PetitFilou))
         {
-            return false;
+            return null;
         }
 
         Badges.Add(CatalogueBadges.PetitFilou);
         Niveau++;
-        DebloquerBadges();
-        return true;
+        return [CatalogueBadges.PetitFilou, .. DebloquerBadges()];
     }
 
     public bool NiveauAventureDebloque(int niveau)

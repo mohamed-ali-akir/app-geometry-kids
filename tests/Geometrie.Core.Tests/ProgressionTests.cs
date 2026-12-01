@@ -107,8 +107,8 @@ public class ProgressionTests
     {
         var progression = new Progression();
 
-        Assert.True(progression.DebloquerPetitFilou());
-        Assert.False(progression.DebloquerPetitFilou());
+        Assert.Equal([CatalogueBadges.PetitFilou], progression.DebloquerPetitFilou());
+        Assert.Null(progression.DebloquerPetitFilou());
         Assert.Equal(2, progression.Niveau);
         Assert.Contains(CatalogueBadges.PetitFilou, progression.Badges);
     }
@@ -118,8 +118,8 @@ public class ProgressionTests
     {
         var progression = new Progression { Niveau = 4 };
 
-        progression.DebloquerPetitFilou();
-
+        // Le badge « Niveau 5 » est aussi renvoyé, pour que la fenêtre l'annonce.
+        Assert.Equal([CatalogueBadges.PetitFilou, CatalogueBadges.Niveau5], progression.DebloquerPetitFilou());
         Assert.Contains(CatalogueBadges.Niveau5, progression.Badges);
     }
 
