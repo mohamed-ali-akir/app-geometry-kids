@@ -18,11 +18,26 @@ public class MessagesEtDessinTests
             "Tu deviens un expert en géométrie !"
         ];
 
+        string[] partiels =
+        [
+            "Bien joué, tu as trouvé une partie !",
+            "Presque ! Tu es sur la bonne voie !",
+            "Continue, tu vas y arriver !"
+        ];
+        string[] erreurs =
+        [
+            "Ce n'est pas grave, l'erreur aide à apprendre !",
+            "Essaie encore, tu peux y arriver !",
+            "Regarde la correction puis retente ta chance !"
+        ];
+
+        // Chaque cas a ses propres phrases : une réussite partielle n'est ni fêtée ni traitée comme un échec.
         for (int graine = 0; graine < 50; graine++)
         {
             Assert.Contains(MessagesJeu.Encouragement(Resultat(true, true), new Random(graine)), reussites);
-            Assert.DoesNotContain(MessagesJeu.Encouragement(Resultat(true, false), new Random(graine)), reussites);
-            Assert.DoesNotContain(MessagesJeu.Encouragement(Resultat(false, false), new Random(graine)), reussites);
+            Assert.Contains(MessagesJeu.Encouragement(Resultat(true, false), new Random(graine)), partiels);
+            Assert.Contains(MessagesJeu.Encouragement(Resultat(false, true), new Random(graine)), partiels);
+            Assert.Contains(MessagesJeu.Encouragement(Resultat(false, false), new Random(graine)), erreurs);
         }
     }
 
