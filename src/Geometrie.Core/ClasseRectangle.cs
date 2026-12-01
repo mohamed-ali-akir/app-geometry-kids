@@ -8,10 +8,14 @@ public class ClasseRectangle : Classe4Angles
 
     public override IReadOnlyList<double> Dimensions => [UneValeur, Largeur];
 
+    /// <summary>
+    /// La largeur est tirée plus petite que la longueur : tirées chacune de 1 à 10, elles donnaient des exercices
+    /// « longueur 2, largeur 9 » (ce qu'on apprend à l'école est l'inverse) ou des carrés.
+    /// </summary>
     public override void Init(Random hasard)
     {
-        base.Init(hasard);
-        Largeur = hasard.Next(1, 11);
+        UneValeur = hasard.Next(2, 11);
+        Largeur = hasard.Next(1, (int)UneValeur);
     }
 
     public override double Perimetre() => 2 * (UneValeur + Largeur);
