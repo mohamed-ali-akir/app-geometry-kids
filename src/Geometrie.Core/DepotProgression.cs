@@ -96,6 +96,9 @@ public sealed class DepotProgression
 
         string temporaire = Fichier + ".tmp";
 
+        // Le fichier est écrit au format actuel, même pour une progression neuve qui n'est jamais passée par Normaliser.
+        progression.Version = Progression.VersionActuelle;
+
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Fichier))!);
