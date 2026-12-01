@@ -114,6 +114,20 @@ public class FormesTests
         Assert.Null(new ClasseEllipse { UneValeur = 5, PR = 2 }.Valider());
     }
 
+    [Fact]
+    public void UnRectangleGenereALaLargeurPlusPetiteQueLaLongueur()
+    {
+        var hasard = new Random(1234);
+
+        for (int essai = 0; essai < 500; essai++)
+        {
+            var rectangle = (ClasseRectangle)CatalogueFormes.CreerAleatoire(TypeForme.Rectangle, hasard);
+
+            Assert.InRange(rectangle.Largeur, 1, rectangle.UneValeur - 1);
+            Assert.InRange(rectangle.UneValeur, 2, 10);
+        }
+    }
+
     [Theory]
     [InlineData(TypeForme.Carre)]
     [InlineData(TypeForme.Rectangle)]
