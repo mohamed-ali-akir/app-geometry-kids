@@ -18,8 +18,13 @@ public class Progression
     /// </summary>
     public const int CompteurMax = 1_000_000_000;
 
-    /// <summary>Version du format de sauvegarde, pour pouvoir migrer les anciennes sauvegardes.</summary>
-    public int Version { get; set; } = VersionActuelle;
+    /// <summary>
+    /// Version du format de sauvegarde, pour pouvoir migrer les anciennes sauvegardes. Une sauvegarde écrite
+    /// avant l'ajout de ce champ ne le contient pas : elle doit se relire en version 1, pas en version actuelle,
+    /// sinon une future migration ne la reconnaîtrait pas. <see cref="DepotProgression.Sauvegarder"/> écrit
+    /// toujours la version actuelle.
+    /// </summary>
+    public int Version { get; set; } = 1;
     public int Score { get; set; }
     public int Niveau { get; set; } = 1;
     public int XP { get; set; }

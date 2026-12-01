@@ -70,6 +70,25 @@ public sealed class DepotProgressionTests : IDisposable
         Assert.Empty(resultat.Progression.ReussitesAventure);
     }
 
+    [Fact]
+    public void UnFichierSansChampVersionSeLitEnVersion1()
+    {
+        // Avant Normaliser : une future migration doit pouvoir reconnaître une sauvegarde d'avant le champ Version.
+        Progression? lue = System.Text.Json.JsonSerializer.Deserialize<Progression>("""{ "Score": 40 }""");
+
+        Assert.NotNull(lue);
+        Assert.Equal(1, lue.Version);
+    }
+
+    [Fact]
+    public void UneProgressionNeuveEstEcriteAuFormatActuel()
+    {
+        Assert.True(new DepotProgression(Fichier).Sauvegarder(new Progression()));
+
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Fichier));
+        Assert.Equal(Progression.VersionActuelle, json.RootElement.GetProperty("Version").GetInt32());
+    }
+
     [Theory]
     [InlineData("{ ceci n'est pas du JSON")]
     [InlineData("null")]

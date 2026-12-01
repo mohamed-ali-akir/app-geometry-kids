@@ -83,7 +83,7 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
 - Un fichier de plus de 1 Mo (une vraie progression pèse moins de 2 Ko) est traité comme abîmé : mis de côté, sans être lu en mémoire.
-- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus, séries plus longues que le nombre d'exercices réussis, réussites par forme dont la somme le dépasse, étoiles d'un monde d'aventure placé après un monde inachevé) et migre les anciennes sauvegardes (ancien encodage des accents, dans les noms des badges comme des formes). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures.
+- Après le chargement, `Progression.Normaliser()` répare les valeurs incohérentes (listes absentes, nombres négatifs ou démesurés, badges et formes inconnus, séries plus longues que le nombre d'exercices réussis, réussites par forme dont la somme le dépasse, étoiles d'un monde d'aventure placé après un monde inachevé) et migre les anciennes sauvegardes (ancien encodage des accents, dans les noms des badges comme des formes). Les compteurs sont plafonnés à un milliard pour ne jamais déborder. Le champ `Version` permettra les migrations futures : une sauvegarde écrite avant ce champ se relit en version 1, et chaque enregistrement écrit la version actuelle.
 
 ## Anti-triche
 
@@ -203,8 +203,8 @@ Le projet `Geometrie.Core.Tests` (xUnit) vérifie :
 - lecture des saisies (virgule, point, « NaN », exposants, valeurs trop grandes) ;
 - correction avec arrondi au centième et avec π ≈ 3,14 ;
 - déroulement d'une séance : exercice compté une seule fois, défi rapide, Mode Aventure, anti-triche ;
-- sauvegarde : relecture à l'identique, ancienne sauvegarde, fichier abîmé ou trop grand mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
-- messages affichés après une réponse, échelle du dessin, journal des erreurs borné ;
+- sauvegarde : relecture à l'identique, ancienne sauvegarde (relue en version 1), fichier abîmé ou trop grand mis de côté, fichier verrouillé jamais écrasé, disque qui refuse l'écriture ;
+- messages affichés après une réponse, échelle du dessin, journal des erreurs borné et sûr quand plusieurs erreurs arrivent en même temps ;
 - réparation d'une progression incohérente ;
 - augmentation du score ;
 - augmentation de l'XP ;
