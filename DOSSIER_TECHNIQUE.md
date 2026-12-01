@@ -198,7 +198,7 @@ L'intérêt pédagogique est de donner un objectif court et lisible : l'enfant t
 Le projet `Geometrie.Core.Tests` (xUnit) vérifie :
 
 - périmètre et surface des formes, et leur utilisation polymorphe ;
-- validité de 500 exercices générés au hasard pour chaque forme ;
+- validité de 500 exercices générés au hasard pour chaque forme, et rectangle généré plus long que large ;
 - cohérence de la hauteur des triangles générés avec leurs côtés, et refus d'une hauteur impossible ;
 - lecture des saisies (virgule, point, « NaN », exposants, valeurs trop grandes) ;
 - correction avec arrondi au centième et avec π ≈ 3,14 ;
