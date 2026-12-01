@@ -103,7 +103,11 @@ public class ClasseTriangle : ClasseAvecAngle
         if (Math.Abs(Haut - hauteurReelle) > hauteurReelle * ToleranceHauteur)
         {
             string attendue = MessagesJeu.Nombre(hauteurReelle);
-            return $"Avec ces trois côtés, la hauteur doit être d'environ {attendue}.";
+
+            // Arrondie au centième, la hauteur d'un triangle très aplati vaut « 0 », une valeur refusée.
+            return attendue == "0"
+                ? "Avec ces trois côtés, le triangle est presque plat : choisis des côtés moins allongés."
+                : $"Avec ces trois côtés, la hauteur doit être d'environ {attendue}.";
         }
 
         return null;
