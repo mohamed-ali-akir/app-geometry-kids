@@ -33,6 +33,59 @@ public class SessionExerciceTests
     }
 
     [Fact]
+    public void AlternerDeuxExercicesNeRedonnePasDePoints()
+    {
+        SessionExercice session = NouvelleSession();
+        session.ChoisirForme(TypeForme.Carre);
+        var a = new ClasseCarre { UneValeur = 3 };
+        var b = new ClasseCarre { UneValeur = 4 };
+
+        // A, B, A, B : seules les deux premières validations comptent.
+        ResultatValidation[] resultats = [RepondreJuste(session, a), RepondreJuste(session, b), RepondreJuste(session, a), RepondreJuste(session, b)];
+
+        Assert.Equal([false, false, true, true], resultats.Select(resultat => resultat.DejaCompte));
+        Assert.Equal(20, session.Progression.Score);
+        Assert.Equal(2, session.Progression.ExercicesValides);
+    }
+
+    [Fact]
+    public void ChangerDeFormeNeRedonnePasDePointsPourLeMemeExercice()
+    {
+        SessionExercice session = NouvelleSession();
+        session.ChoisirForme(TypeForme.Carre);
+        var carre = new ClasseCarre { UneValeur = 3 };
+        RepondreJuste(session, carre);
+
+        session.ChoisirForme(TypeForme.Cercle);
+        session.ChoisirForme(TypeForme.Carre);
+
+        Assert.True(RepondreJuste(session, carre).DejaCompte);
+        Assert.Equal(10, session.Progression.Score);
+    }
+
+    [Fact]
+    public void UnExerciceProposeCompteMemeSIlRessembleAUnExerciceDejaFait()
+    {
+        SessionExercice session = NouvelleSession();
+        session.ChoisirForme(TypeForme.Carre);
+        ClasseCalcul exercice = session.Generer()!;
+        RepondreJuste(session, exercice);
+
+        // L'enfant retape les mêmes dimensions : déjà compté.
+        Assert.True(RepondreJuste(session, exercice).DejaCompte);
+
+        // Le hasard peut redonner ces dimensions : l'exercice proposé compte alors de nouveau.
+        ClasseCalcul suivant;
+        do
+        {
+            suivant = session.Generer()!;
+        }
+        while (suivant.Signature() != exercice.Signature());
+
+        Assert.False(RepondreJuste(session, suivant).DejaCompte);
+    }
+
+    [Fact]
     public void LesDimensionsSaisiesParLEnfantSontCorrigees()
     {
         SessionExercice session = NouvelleSession();

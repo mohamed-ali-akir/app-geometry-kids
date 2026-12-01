@@ -31,7 +31,12 @@ public sealed record ResultatValidation(
 public sealed class SessionExercice
 {
     private readonly Random hasard;
-    private string? dernierExerciceRecompense;
+
+    /// <summary>
+    /// Signatures des exercices déjà récompensés pendant la séance. Retenir seulement le dernier laissait
+    /// l'enfant alterner deux exercices (A, B, A, B…) pour gagner des points à chaque validation.
+    /// </summary>
+    private readonly HashSet<string> exercicesRecompenses = [];
 
     public SessionExercice(Progression progression, Random? hasard = null)
     {
@@ -75,7 +80,6 @@ public sealed class SessionExercice
         Mode = ModeExercice.Libre;
         NiveauAventure = null;
         FormuleUtilisee = false;
-        dernierExerciceRecompense = null;
     }
 
     /// <summary>
@@ -86,6 +90,7 @@ public sealed class SessionExercice
     {
         Progression.Reinitialiser();
         Reinitialiser();
+        exercicesRecompenses.Clear();
     }
 
     /// <summary>Nouvel exercice sur la forme choisie (ou le suivant du monde en cours, en Mode Aventure).</summary>
@@ -151,11 +156,10 @@ public sealed class SessionExercice
         ProgressionResult? progression = null;
         AventureResult? aventure = null;
 
-        if (signature != dernierExerciceRecompense)
+        if (exercicesRecompenses.Add(signature))
         {
             bool defiRapide = Mode == ModeExercice.DefiRapide && exerciceImpose;
             progression = Progression.EnregistrerResultat(forme.Type, perimetreCorrect, surfaceCorrect, defiRapide, FormuleUtilisee);
-            dernierExerciceRecompense = signature;
 
             if (perimetreCorrect && surfaceCorrect && exerciceImpose && NiveauAventure is int niveau)
             {
@@ -193,7 +197,9 @@ public sealed class SessionExercice
     {
         ExerciceEnCours = CatalogueFormes.CreerAleatoire(forme, hasard);
         FormuleUtilisee = false;
-        dernierExerciceRecompense = null;
+
+        // Un exercice proposé par l'application compte toujours, même si le hasard redonne des dimensions déjà vues.
+        exercicesRecompenses.Remove(ExerciceEnCours.Signature());
         return ExerciceEnCours;
     }
 }

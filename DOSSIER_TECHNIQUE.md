@@ -87,7 +87,7 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 
 ## Anti-triche
 
-Un exercice n'est compté qu'une fois. Le bonus du défi rapide et les étoiles du Mode Aventure ne sont donnés que si l'enfant garde les dimensions proposées : il ne peut pas les remplacer par des valeurs plus faciles.
+Un exercice n'est compté qu'une fois par séance : la séance retient tous les exercices déjà récompensés, pas seulement le dernier (alterner deux exercices ne rapporte rien). Un exercice proposé par l'application compte toujours, même si le hasard redonne des dimensions déjà vues. Le bonus du défi rapide et les étoiles du Mode Aventure ne sont donnés que si l'enfant garde les dimensions proposées : il ne peut pas les remplacer par des valeurs plus faciles.
 
 ## Fonctionnalités ludiques
 
