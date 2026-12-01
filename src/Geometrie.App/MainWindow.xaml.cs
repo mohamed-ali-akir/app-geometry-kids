@@ -278,8 +278,7 @@ namespace Geometrie
             AfficherExercice(
                 exercice,
                 $"Mode Aventure : {monde} ! Réussis l'exercice pour gagner une étoile. Ensuite, clique sur Suivant.");
-            MascotteTextBlock.Text =
-                $"Bienvenue dans {monde}. Objectif : {Aventure.ReussitesParMonde} réussites pour ouvrir le monde suivant !";
+            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau);
         }
 
         /// <summary>
