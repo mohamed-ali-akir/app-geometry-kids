@@ -13,8 +13,6 @@
     </Window.Background>
 
     <Window.Resources>
-        <DropShadowEffect x:Key="SoftShadow" BlurRadius="16" ShadowDepth="2" Opacity="0.16"/>
-
         <!-- Police et couleur des textes : style TexteCommun de App.xaml. -->
         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteCommun}"/>
 
@@ -52,7 +50,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="Padding" Value="18"/>
-            <Setter Property="Effect" Value="{StaticResource SoftShadow}"/>
+            <Setter Property="Effect" Value="{StaticResource OmbreDouce}"/>
         </Style>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
@@ -122,15 +120,15 @@
 
                         <Label Content="Je choisis une forme"/>
                         <UniformGrid Columns="2" Margin="0,2,0,12">
-                            <Button x:Name="CarreButton" Tag="Carre" AutomationProperties.Name="Carré" Content="◼ Carré"
+                            <Button x:Name="CarreButton" Tag="Carre" Content="◼ Carré"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="RectangleButton" Tag="Rectangle" AutomationProperties.Name="Rectangle" Content="▭ Rectangle"
+                            <Button x:Name="RectangleButton" Tag="Rectangle" Content="▭ Rectangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="CercleButton" Tag="Cercle" AutomationProperties.Name="Cercle" Content="⚪ Cercle"
+                            <Button x:Name="CercleButton" Tag="Cercle" Content="⚪ Cercle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="TriangleButton" Tag="Triangle" AutomationProperties.Name="Triangle" Content="🔺 Triangle"
+                            <Button x:Name="TriangleButton" Tag="Triangle" Content="🔺 Triangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="EllipseButton" Tag="Ellipse" AutomationProperties.Name="Ellipse" Content="🥚 Ellipse"
+                            <Button x:Name="EllipseButton" Tag="Ellipse" Content="🥚 Ellipse"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
                         </UniformGrid>
 
@@ -192,7 +190,8 @@
                         <TextBox x:Name="SurfaceTextBox" AutomationProperties.Name="Surface"/>
 
                         <WrapPanel Margin="0,12,0,0">
-                            <Button x:Name="ValiderButton" Content="Valider mes réponses"
+                            <!-- Entrée dans un champ valide les réponses (IsDefault). -->
+                            <Button x:Name="ValiderButton" Content="Valider mes réponses" IsDefault="True"
                                     Background="#BFE8C7" BorderBrush="#79C98A"
                                     Click="ValiderButton_Click"/>
                             <Button x:Name="FormuleButton" Content="💡 Formule" AutomationProperties.Name="Formule (indice)"
@@ -243,11 +242,10 @@
                 <Border x:Name="ResultatBorder" Grid.Row="1" Background="#FFF7D6"
                         BorderBrush="#F3D36B" BorderThickness="2"
                         CornerRadius="18" Padding="18" Margin="0,18,0,0"
-                        Effect="{StaticResource SoftShadow}">
+                        Effect="{StaticResource OmbreDouce}">
                     <TextBlock x:Name="ResultatTextBlock"
                                AutomationProperties.Name="Résultat"
                                AutomationProperties.LiveSetting="Polite"
-                               Text="Choisis une forme, puis génère un exercice ou entre tes dimensions."
                                FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
             </Grid>
@@ -259,20 +257,20 @@
 
                         <UniformGrid Columns="2" Margin="0,0,0,10">
                             <Border Background="#FFF6CB" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="ScoreTextBlock" Text="⭐ Score : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="ScoreTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#EDE4FF" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="NiveauTextBlock" Text="🧠 Niveau : 1" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="NiveauTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#FFE7D7" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="SerieTextBlock" Text="🔥 Série : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="SerieTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#E3F7E9" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="RecordTextBlock" Text="🏆 Record : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="RecordTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                         </UniformGrid>
 
-                        <TextBlock x:Name="XpTextBlock" Text="XP : 0 / 100"
+                        <TextBlock x:Name="XpTextBlock"
                                    Style="{StaticResource SmallInfo}" FontWeight="SemiBold"/>
                         <ProgressBar x:Name="XpProgressBar" AutomationProperties.Name="XP vers le niveau suivant" Minimum="0" Maximum="100" Height="20"
                                      Margin="0,0,0,14" Foreground="#6FCF97"/>
@@ -300,7 +298,6 @@
                                     <Border Background="#FFFFFF" BorderBrush="#D8EEF7"
                                             BorderThickness="1" CornerRadius="14" Padding="10">
                                         <TextBlock x:Name="MascotteTextBlock"
-                                                   Text="Le périmètre, c'est le tour de la figure !"
                                                    FontSize="16" TextWrapping="Wrap"/>
                                     </Border>
                                 </StackPanel>

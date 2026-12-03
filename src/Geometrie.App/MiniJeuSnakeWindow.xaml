@@ -52,13 +52,11 @@
 
         <StackPanel Grid.Row="1" Margin="0,8,0,12" HorizontalAlignment="Center">
             <TextBlock x:Name="ScoreTextBlock"
-                       Text="Score : 0"
                        FontSize="18"
                        FontWeight="SemiBold"
                        TextAlignment="Center"/>
             <TextBlock x:Name="MessageTextBlock"
                        AutomationProperties.LiveSetting="Polite"
-                       Text="Utilise les flèches pour attraper les pommes."
                        FontSize="14"
                        TextAlignment="Center"
                        TextWrapping="Wrap"
@@ -95,6 +93,7 @@
                     Click="RejouerButton_Click"/>
             <Button x:Name="QuitterMiniJeuButton"
                     Content="Quitter"
+                    IsCancel="True"
                     Background="#F4B8B8"
                     BorderBrush="#E08A8A"
                     Click="QuitterMiniJeuButton_Click"/>

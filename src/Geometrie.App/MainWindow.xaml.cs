@@ -29,6 +29,8 @@ namespace Geometrie
 
         private const double EpaisseurTrait = 4;
 
+        private const string MessageDepart = "Choisis une forme, puis génère un exercice ou entre tes dimensions.";
+
         private readonly DepotProgression depot;
         private readonly SessionExercice session;
         private ClasseCalcul? formeDessinee;
@@ -45,10 +47,13 @@ namespace Geometrie
             ResultatChargement chargement = depot.Charger();
             session = new SessionExercice(chargement.Progression);
 
+            // Les textes de départ sont écrits ici seulement, pas aussi dans le XAML : un seul endroit à modifier.
             AfficherChampsSelonForme(null);
             MettreAJourBoutonsFormes(null);
             MettreAJourProgression();
             MettreAJourBoutonGenerer();
+            MettreAJourMascotte(null);
+            ResultatTextBlock.Text = MessageDepart;
             SignalerChargement(chargement);
         }
 
@@ -169,7 +174,7 @@ namespace Geometrie
             EffacerExercice();
             AfficherFormeChoisie();
             MettreAJourMascotte(null);
-            AfficherResultat("Choisis une forme, puis génère un exercice ou entre tes dimensions.", Couleurs.Info);
+            AfficherResultat(MessageDepart, Couleurs.Info);
         }
 
         private void ModeAventureButton_Click(object sender, RoutedEventArgs e)
@@ -224,9 +229,7 @@ namespace Geometrie
             MascotteTextBlock.Text = "Géo le robot a vu ton clin d'œil secret ! Badge Petit filou débloqué.";
 
             // Le niveau gagné peut débloquer « Niveau 5 » : il est annoncé aussi.
-            string autresBadges = string.Concat(badges
-                .Where(badge => badge != CatalogueBadges.PetitFilou)
-                .Select(badge => $"\nNouveau badge débloqué ! {CatalogueBadges.Icone(badge)} {badge}"));
+            string autresBadges = MessagesJeu.NouveauxBadges([.. badges.Where(badge => badge != CatalogueBadges.PetitFilou)]);
             AfficherResultat(
                 $"{CatalogueBadges.Icone(CatalogueBadges.PetitFilou)} Badge secret débloqué : Petit filou ! Tu gagnes aussi +1 niveau, une seule fois.{autresBadges}{sauvegarde}",
                 Couleurs.Badge);
@@ -287,12 +290,10 @@ namespace Geometrie
                 return;
             }
 
-            string monde = Aventure.NomDansUnePhrase(niveau);
+            int reussites = Progression.ReussitesNiveauAventure(niveau);
             AfficherFormeChoisie();
-            AfficherExercice(
-                exercice,
-                $"Mode Aventure : {monde} ! Réussis l'exercice pour gagner une étoile. Ensuite, clique sur Suivant.");
-            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau);
+            AfficherExercice(exercice, MessagesJeu.ConsigneExerciceMonde(niveau, reussites));
+            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau, reussites);
         }
 
         /// <summary>
@@ -345,6 +346,10 @@ namespace Geometrie
                 bouton.Background = Couleurs.Pinceau(selectionne ? "#FFD76B" : "#F7FBFF");
                 bouton.BorderBrush = Couleurs.Pinceau(selectionne ? "#EEA83B" : "#B9DCEB");
                 bouton.FontWeight = selectionne ? FontWeights.Bold : FontWeights.SemiBold;
+
+                // La forme choisie ne se voyait qu'à la couleur : un lecteur d'écran l'annonce aussi.
+                string nom = CatalogueFormes.Infos(Enum.Parse<TypeForme>((string)bouton.Tag)).Nom;
+                AutomationProperties.SetName(bouton, selectionne ? $"{nom}, forme choisie" : nom);
             }
         }
 
@@ -663,14 +668,26 @@ namespace Geometrie
                 {
                     Width = 86,
                     Height = 88,
-                    Margin = new Thickness(0, 0, 8, 8),
                     CornerRadius = new CornerRadius(14),
                     BorderThickness = new Thickness(2),
                     BorderBrush = Couleurs.Pinceau(estDebloque ? "#E4A72A" : "#C6CED6"),
                     Background = Couleurs.Pinceau(estDebloque ? "#FFF2B8" : "#EEF1F4"),
-                    Opacity = estDebloque ? 1 : 0.68,
+                    Opacity = estDebloque ? 1 : 0.68
+                };
+
+                // La description n'était qu'une infobulle de souris. Le badge devient un élément qu'on atteint
+                // au clavier (l'infobulle s'ouvre aussi au focus) et qu'un lecteur d'écran lit en entier.
+                var badgeAccessible = new Label
+                {
+                    Content = carte,
+                    Padding = new Thickness(0),
+                    Margin = new Thickness(0, 0, 8, 8),
+                    Focusable = true,
+                    IsTabStop = true,
                     ToolTip = badge.Description
                 };
+                AutomationProperties.SetName(badgeAccessible, $"Badge {badge.Nom}, {(estDebloque ? "débloqué" : "verrouillé")}");
+                AutomationProperties.SetHelpText(badgeAccessible, badge.Description);
 
                 var pile = new StackPanel
                 {
@@ -702,7 +719,7 @@ namespace Geometrie
                 });
 
                 carte.Child = pile;
-                BadgesWrapPanel.Children.Add(carte);
+                BadgesWrapPanel.Children.Add(badgeAccessible);
             }
         }
 

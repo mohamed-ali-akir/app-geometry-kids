@@ -2,6 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
+        <!-- Ombre douce des cartes, commune aux fenêtres. -->
+        <DropShadowEffect x:Key="OmbreDouce" BlurRadius="16" ShadowDepth="2" Opacity="0.16"/>
+
         <!-- Police et couleur des textes, communes aux trois fenêtres. Ce style a une clé : chaque fenêtre le
              reprend dans un style implicite (BasedOn). Un style implicite posé ici s'appliquerait aussi aux textes
              créés par les modèles des contrôles (le libellé des boutons, par exemple), qui changeraient de couleur. -->
