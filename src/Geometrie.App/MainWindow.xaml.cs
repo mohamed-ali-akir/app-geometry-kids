@@ -74,13 +74,17 @@ namespace Geometrie
 
         private void GenererButton_Click(object sender, RoutedEventArgs e)
         {
+            // La séance choisit seule l'exercice suivant (monde en cours ou forme choisie) ;
+            // la fenêtre ne fait qu'adapter le message.
+            ClasseCalcul? suivant = session.Generer();
+
             if (session.NiveauAventure is int niveau)
             {
-                LancerExerciceAventure(niveau);
+                AfficherExerciceAventure(niveau, suivant);
                 return;
             }
 
-            if (session.Generer() is not ClasseCalcul exercice)
+            if (suivant is not ClasseCalcul exercice)
             {
                 AfficherResultat("Choisis d'abord une forme.", Couleurs.Erreur);
                 return;
@@ -174,7 +178,7 @@ namespace Geometrie
 
             if (aventure.ShowDialog() == true && aventure.NiveauChoisi is int niveau)
             {
-                LancerExerciceAventure(niveau);
+                AfficherExerciceAventure(niveau, session.LancerAventure(niveau));
             }
         }
 
@@ -269,9 +273,10 @@ namespace Geometrie
             }
         }
 
-        private void LancerExerciceAventure(int niveau)
+        /// <summary>Affiche l'exercice d'un monde de l'aventure, ou explique que ce monde est encore verrouillé (exercice null).</summary>
+        private void AfficherExerciceAventure(int niveau, ClasseCalcul? exercice)
         {
-            if (session.LancerAventure(niveau) is not ClasseCalcul exercice)
+            if (exercice is null)
             {
                 AfficherResultat(
                     $"Ce monde est encore verrouillé. Gagne {Aventure.ReussitesParMonde} étoiles dans le monde précédent.",
