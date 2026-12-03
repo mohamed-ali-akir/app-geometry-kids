@@ -57,6 +57,22 @@ public class MessagesEtDessinTests
         string message = MessagesJeu.Progression(new ProgressionResult(10, 20, true, [CatalogueBadges.Serie3]));
         Assert.Contains("Nouveau niveau atteint", message, StringComparison.Ordinal);
         Assert.Contains("🔥 Série de 3", message, StringComparison.Ordinal);
+        Assert.Contains("Nouveau badge débloqué !", message, StringComparison.Ordinal);
+
+        // Deux badges gagnés d'un coup (premier exercice et série de 3, par exemple) : le titre s'accorde.
+        string deux = MessagesJeu.Progression(
+            new ProgressionResult(10, 20, false, [CatalogueBadges.PremierExercice, CatalogueBadges.Serie3]));
+        Assert.Contains("Nouveaux badges débloqués !", deux, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LesBadgesSontDecritsCommeUnDefiAFaire()
+    {
+        // La description s'affiche aussi sur un badge verrouillé : elle dit quoi faire, pas « Tu as terminé ».
+        foreach (InfosBadge badge in CatalogueBadges.Tous)
+        {
+            Assert.DoesNotContain("Tu as", badge.Description, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

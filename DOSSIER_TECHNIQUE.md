@@ -165,7 +165,7 @@ Un petit bouton `?` discret est placé dans l'en-tête de l'application. Il ouvr
 - Le bonus de niveau est donné une seule fois : si le badge existe déjà dans la sauvegarde, quitter le mini-jeu ne redonne pas de niveau.
 - La progression est sauvegardée en JSON comme le score, l'XP et les autres badges.
 
-Ce clin d'oeil reste positif et enfant-friendly : il récompense la curiosité sans modifier les calculs, le score, les formules ni les exercices.
+Ce clin d'œil reste positif et enfant-friendly : il récompense la curiosité sans modifier les calculs, le score, les formules ni les exercices.
 
 ## Mode Aventure
 

@@ -199,7 +199,7 @@ namespace Geometrie
             MascotteTextBlock.Text =
                 $"Géo le robot te donne un indice !\n{formule}\nAvec l'indice, tu gagnes moitié moins d'XP.";
 
-            AfficherResultat($"💡 Indice utilisé ! Tu gagnes 50% d'XP en moins pour cet exercice.\n{formule}", Couleurs.Indice);
+            AfficherResultat($"💡 Indice utilisé ! Tu gagnes 50 % d'XP en moins pour cet exercice.\n{formule}", Couleurs.Indice);
         }
 
         private void MiniJeuSecretButton_Click(object sender, RoutedEventArgs e)
@@ -221,7 +221,7 @@ namespace Geometrie
 
             string sauvegarde = Sauvegarder();
             MettreAJourProgression();
-            MascotteTextBlock.Text = "Géo le robot a vu ton clin d'oeil secret ! Badge Petit filou débloqué.";
+            MascotteTextBlock.Text = "Géo le robot a vu ton clin d'œil secret ! Badge Petit filou débloqué.";
 
             // Le niveau gagné peut débloquer « Niveau 5 » : il est annoncé aussi.
             string autresBadges = string.Concat(badges
@@ -235,7 +235,7 @@ namespace Geometrie
         private void ResetProgressionButton_Click(object sender, RoutedEventArgs e)
         {
             MessageBoxResult reponse = MessageBox.Show(
-                "Voulez-vous vraiment remettre la progression à zéro ?",
+                "Veux-tu vraiment remettre la progression à zéro ?",
                 "Réinitialiser la progression",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -257,7 +257,7 @@ namespace Geometrie
         private void QuitterButton_Click(object sender, RoutedEventArgs e)
         {
             MessageBoxResult reponse = MessageBox.Show(
-                "Voulez-vous vraiment quitter ?",
+                "Veux-tu vraiment quitter ?",
                 "Quitter",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);

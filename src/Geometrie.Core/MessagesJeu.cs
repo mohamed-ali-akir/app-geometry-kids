@@ -61,7 +61,9 @@ public static class MessagesJeu
         if (resultat.NouveauxBadges.Count > 0)
         {
             string badges = string.Join(", ", resultat.NouveauxBadges.Select(badge => $"{CatalogueBadges.Icone(badge)} {badge}"));
-            message += $"\nNouveau badge débloqué ! {badges}";
+            message += resultat.NouveauxBadges.Count > 1
+                ? $"\nNouveaux badges débloqués ! {badges}"
+                : $"\nNouveau badge débloqué ! {badges}";
         }
 
         return message;
