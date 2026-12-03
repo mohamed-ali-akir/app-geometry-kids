@@ -33,6 +33,9 @@ namespace Geometrie
         private readonly SessionExercice session;
         private ClasseCalcul? formeDessinee;
 
+        /// <summary>Plus grand côté possible du dessin dans la largeur actuelle du Canvas (voir <see cref="DessinerForme"/>).</summary>
+        private double placeDessin = MiseAEchelle.TailleDessinMax;
+
         public MainWindow(DepotProgression depot)
         {
             InitializeComponent();
@@ -495,6 +498,10 @@ namespace Geometrie
             double centreX = largeurCanvas / 2;
             double centreY = hauteurCanvas / 2;
 
+            // Fenêtre étroite : le Canvas peut faire moins de 250 pixels de large, la forme se réduit au lieu
+            // d'être coupée sur les côtés (le Canvas coupe ce qui dépasse).
+            placeDessin = largeurCanvas - 2 * (MargeBord + EpaisseurTrait);
+
             (double hauteurDessin, string etiquette) = forme switch
             {
                 ClasseCarre carre => (
@@ -524,7 +531,7 @@ namespace Geometrie
         /// <summary>Dessine un rectangle centré et renvoie sa hauteur à l'écran.</summary>
         private double DessinerRectangleVisuel(double longueur, double largeur, double centreX, double centreY, string couleur)
         {
-            double echelle = MiseAEchelle.Echelle(longueur, largeur);
+            double echelle = MiseAEchelle.Echelle(longueur, largeur, placeDessin);
             double dessinLargeur = longueur * echelle;
             double dessinHauteur = largeur * echelle;
 
@@ -548,7 +555,7 @@ namespace Geometrie
         /// <summary>Dessine une ellipse centrée et renvoie sa hauteur à l'écran.</summary>
         private double DessinerEllipseVisuel(double rayonHorizontal, double rayonVertical, double centreX, double centreY, string couleur)
         {
-            double echelle = MiseAEchelle.Echelle(rayonHorizontal * 2, rayonVertical * 2);
+            double echelle = MiseAEchelle.Echelle(rayonHorizontal * 2, rayonVertical * 2, placeDessin);
             double dessinLargeur = rayonHorizontal * 2 * echelle;
             double dessinHauteur = rayonVertical * 2 * echelle;
 
@@ -576,7 +583,7 @@ namespace Geometrie
             double decalage = triangle.DecalageSommet();
             double gauche = Math.Min(0, decalage);
             double droite = Math.Max(triangle.UneValeur, decalage);
-            double echelle = MiseAEchelle.Echelle(droite - gauche, triangle.Haut);
+            double echelle = MiseAEchelle.Echelle(droite - gauche, triangle.Haut, placeDessin);
 
             double origineX = centreX - (gauche + droite) / 2 * echelle;
             double baseY = centreY + triangle.Haut * echelle / 2;

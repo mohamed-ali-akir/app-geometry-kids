@@ -101,4 +101,15 @@ public class MessagesEtDessinTests
     {
         Assert.Equal(attendue, MiseAEchelle.Echelle(largeur, hauteur), 9);
     }
+
+    [Theory]
+    [InlineData(10, 4, 200, 20)]                 // zone étroite : le plus grand côté fait 200 pixels
+    [InlineData(10, 4, 400, 25)]                 // zone large : on garde 250 pixels au plus
+    [InlineData(5, 5, 100, 20)]                  // même une petite forme se réduit si la place manque
+    [InlineData(10, 4, 0, 25)]                   // place inconnue : taille habituelle
+    [InlineData(10, 4, double.NaN, 25)]
+    public void LEchelleSeReduitQuandLaZoneDeDessinEstEtroite(double largeur, double hauteur, double place, double attendue)
+    {
+        Assert.Equal(attendue, MiseAEchelle.Echelle(largeur, hauteur, place), 9);
+    }
 }
