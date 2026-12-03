@@ -2,6 +2,14 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
+        <!-- Police et couleur des textes, communes aux trois fenêtres. Ce style a une clé : chaque fenêtre le
+             reprend dans un style implicite (BasedOn). Un style implicite posé ici s'appliquerait aussi aux textes
+             créés par les modèles des contrôles (le libellé des boutons, par exemple), qui changeraient de couleur. -->
+        <Style x:Key="TexteCommun" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="#203040"/>
+        </Style>
+
         <!-- Bouton arrondi commun aux trois fenêtres : chacune garde sa taille et ses couleurs (BasedOn). Le
              modèle arrondi remplace celui de Windows : les retours visuels (focus clavier, survol, clic, bouton
              désactivé) doivent donc être redonnés ici, sinon un enfant qui navigue au clavier ne voit pas quel
