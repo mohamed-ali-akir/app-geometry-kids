@@ -72,13 +72,13 @@ Les formes gardent les noms de la première version du projet. Pour les lire :
 - Le petit rayon d'une ellipse ne peut pas dépasser le grand rayon.
 - Les réponses sont comparées avec une tolérance de `0,01`. Pour le cercle et l'ellipse, une réponse calculée avec π ≈ 3,14 est aussi acceptée, puisque c'est la valeur apprise en classe.
 - Les erreurs sont affichées dans la zone de résultat, sans message technique.
-- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale. Le journal est mis de côté (`erreurs.ancien.log`) quand il dépasse 256 Ko, et après 3 erreurs dans la même séance l'application se ferme proprement au lieu d'enchaîner les messages.
+- Une erreur imprévue est notée dans `%LOCALAPPDATA%\Geometrie\erreurs.log` et l'enfant voit un message simple au lieu d'une fermeture brutale. Le journal est mis de côté (`erreurs.ancien.log`) quand il dépasse 256 Ko, et après 3 erreurs dans la même séance l'application se ferme proprement au lieu d'enchaîner les messages. Une erreur à l'ouverture de la fenêtre principale est notée, expliquée à l'enfant, puis l'application se ferme : elle ne reste jamais lancée sans fenêtre.
 
 ## Sauvegarde
 
 La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`.
 
-- L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit.
+- L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit. Chaque écriture a son propre fichier temporaire : deux fenêtres de l'application ouvertes en même temps ne se gênent pas.
 - Si le fichier est abîmé, il est renommé en `progression.abimee-<date>.json` avant de repartir de zéro : rien n'est perdu définitivement, et l'ouverture suivante ne refait pas de copie.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
@@ -121,7 +121,7 @@ Ces choix sont adaptés à des enfants parce qu'ils donnent des repères visuels
 
 ## Badges visuels
 
-Chaque badge est affiché dans une carte arrondie avec une icône, un nom court et une infobulle. Les badges verrouillés sont grisés avec un cadenas. Les badges débloqués sont dorés et plus visibles.
+Chaque badge est affiché dans une carte arrondie avec une icône, un nom court et une infobulle, qui s'ouvre aussi au clavier ; un lecteur d'écran lit son nom, son état et sa description. Les badges verrouillés sont grisés avec un cadenas. Les badges débloqués sont dorés et plus visibles.
 
 - 🎯 Premier exercice
 - ✅ 3 bonnes réponses
