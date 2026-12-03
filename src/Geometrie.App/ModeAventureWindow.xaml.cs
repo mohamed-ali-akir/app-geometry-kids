@@ -31,8 +31,10 @@ namespace Geometrie
 
                 var carte = new Border
                 {
+                    // Hauteur minimale et non fixe : un nom de monde sur deux lignes poussait le bouton
+                    // Jouer hors de la carte. Les cartes d'une même ligne gardent la même hauteur (WrapPanel).
                     Width = 206,
-                    Height = 214,
+                    MinHeight = 214,
                     Margin = new Thickness(7),
                     CornerRadius = new CornerRadius(18),
                     BorderThickness = new Thickness(2),
