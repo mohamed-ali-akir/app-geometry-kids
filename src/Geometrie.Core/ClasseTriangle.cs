@@ -9,6 +9,9 @@ public class ClasseTriangle : ClasseAvecAngle
     /// <summary>Écart relatif accepté entre la hauteur saisie et la vraie hauteur (pour les valeurs arrondies).</summary>
     public const double ToleranceHauteur = 0.02;
 
+    /// <summary>Écart absolu toujours accepté : l'arrondi au centième de la hauteur proposée par le message.</summary>
+    private const double ToleranceArrondi = 0.005;
+
     private const int BaseMax = 20;
 
     /// <summary>
@@ -100,7 +103,11 @@ public class ClasseTriangle : ClasseAvecAngle
 
         double hauteurReelle = HauteurReelle();
 
-        if (Math.Abs(Haut - hauteurReelle) > hauteurReelle * ToleranceHauteur)
+        // Au moins un demi-centième : la hauteur arrondie au centième que propose le message
+        // doit toujours passer, même pour un petit triangle où 2 % font moins que cet arrondi.
+        double tolerance = Math.Max(hauteurReelle * ToleranceHauteur, ToleranceArrondi);
+
+        if (Math.Abs(Haut - hauteurReelle) > tolerance)
         {
             string attendue = MessagesJeu.Nombre(hauteurReelle);
 

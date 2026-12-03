@@ -68,7 +68,7 @@ Les formes gardent les noms de la première version du projet. Pour les lire :
 - Les lettres sont refusées, ainsi que « NaN », « Infinity » et les exposants (`1e5`), que .NET accepterait sinon comme des nombres.
 - Les nombres avec virgule ou point sont acceptés.
 - Les nombres négatifs ou égaux à 0 sont refusés, et les dimensions sont limitées à 1000.
-- Les trois côtés du triangle sont vérifiés, et la hauteur doit correspondre aux côtés (calculée par la formule de Héron, à 2 % près pour accepter les valeurs arrondies).
+- Les trois côtés du triangle sont vérifiés, et la hauteur doit correspondre aux côtés (calculée par la formule de Héron, à 2 % près pour accepter les valeurs arrondies, et au moins à un demi-centième pour les petits triangles).
 - Le petit rayon d'une ellipse ne peut pas dépasser le grand rayon.
 - Les réponses sont comparées avec une tolérance de `0,01`. Pour le cercle et l'ellipse, une réponse calculée avec π ≈ 3,14 est aussi acceptée, puisque c'est la valeur apprise en classe.
 - Les erreurs sont affichées dans la zone de résultat, sans message technique.
