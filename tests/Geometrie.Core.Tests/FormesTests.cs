@@ -62,6 +62,17 @@ public class FormesTests
     }
 
     [Fact]
+    public void LIndiceDeLEllipseDonneLaFormuleDuPerimetre()
+    {
+        // L'indice coûte la moitié de l'XP : il doit permettre de calculer le périmètre corrigé,
+        // pas seulement nommer la formule.
+        string indice = CatalogueFormes.Infos(TypeForme.Ellipse).FormuleAide;
+
+        Assert.Contains("π × (3 × (a + b) − √((3a + b) × (a + 3b)))", indice, StringComparison.Ordinal);
+        Assert.Contains("a = grand rayon et b = petit rayon", indice, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LePerimetreDUneEllipseAuxRayonsEgauxEstCeluiDuCercle()
     {
         var ellipse = new ClasseEllipse { UneValeur = 4, PR = 4 };
