@@ -42,7 +42,22 @@ public sealed class DepotProgressionTests : IDisposable
         Assert.Equal(progression.Badges, resultat.Progression.Badges);
         Assert.Equal(1, resultat.Progression.ReussitesParForme["Triangle"]);
         Assert.Equal(1, resultat.Progression.ReussitesNiveauAventure(1));
-        Assert.False(File.Exists(Fichier + ".tmp"));
+        Assert.Empty(Directory.GetFiles(dossier, "*.tmp"));
+    }
+
+    [Fact]
+    public void UneSauvegardeEnCoursDansUneAutreFenetreNeBloquePasLaSienne()
+    {
+        // Deux fenêtres de l'application ouvertes en même temps : l'autre est en train d'écrire son fichier
+        // temporaire. Avec un nom fixe, celle-ci ne pouvait pas écrire le sien (ou écrasait celui de l'autre).
+        Directory.CreateDirectory(dossier);
+
+        using (new FileStream(Fichier + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            Assert.True(new DepotProgression(Fichier).Sauvegarder(new Progression { Score = 7 }));
+        }
+
+        Assert.Equal(7, new DepotProgression(Fichier).Charger().Progression.Score);
     }
 
     [Fact]

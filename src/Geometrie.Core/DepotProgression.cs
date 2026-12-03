@@ -94,7 +94,9 @@ public sealed class DepotProgression
             return false;
         }
 
-        string temporaire = Fichier + ".tmp";
+        // Un nom unique par écriture : avec un nom fixe, deux fenêtres de l'application ouvertes en même temps
+        // écrivaient le même fichier temporaire, et l'une pouvait renommer celui que l'autre écrivait encore.
+        string temporaire = $"{Fichier}.{Guid.NewGuid():N}.tmp";
 
         // Le fichier est écrit au format actuel, même pour une progression neuve qui n'est jamais passée par Normaliser.
         progression.Version = Progression.VersionActuelle;
@@ -147,7 +149,7 @@ public sealed class DepotProgression
         }
         catch (Exception erreur) when (erreur is IOException or UnauthorizedAccessException)
         {
-            // Un fichier temporaire oublié ne gêne pas : il sera écrasé à la prochaine sauvegarde.
+            // Un fichier temporaire oublié ne gêne pas : il n'est jamais relu.
         }
     }
 }
