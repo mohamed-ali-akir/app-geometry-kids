@@ -9,8 +9,12 @@ public static class MiseAEchelle
     /// <summary>Pixels par unité au plus : une forme de 1 × 1 reste petite au lieu de remplir toute la zone.</summary>
     public const double EchelleMax = 46;
 
-    /// <summary>Pixels par unité pour une forme de <paramref name="largeur"/> × <paramref name="hauteur"/>.</summary>
-    public static double Echelle(double largeur, double hauteur)
+    /// <summary>
+    /// Pixels par unité pour une forme de <paramref name="largeur"/> × <paramref name="hauteur"/>.
+    /// <paramref name="place"/> : plus grand côté possible dans la zone de dessin réelle, si elle est plus
+    /// petite que <see cref="TailleDessinMax"/> (fenêtre étroite) ; la forme n'est alors pas coupée.
+    /// </summary>
+    public static double Echelle(double largeur, double hauteur, double place = TailleDessinMax)
     {
         double plusGrand = Math.Max(largeur, hauteur);
 
@@ -19,6 +23,7 @@ public static class MiseAEchelle
             return 1;
         }
 
-        return Math.Min(TailleDessinMax / plusGrand, EchelleMax);
+        double taille = double.IsFinite(place) && place > 0 ? Math.Min(place, TailleDessinMax) : TailleDessinMax;
+        return Math.Min(taille / plusGrand, EchelleMax);
     }
 }

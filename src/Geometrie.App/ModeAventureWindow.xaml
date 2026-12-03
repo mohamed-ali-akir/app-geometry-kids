@@ -15,10 +15,8 @@
     <Window.Resources>
         <DropShadowEffect x:Key="AdventureShadow" BlurRadius="14" ShadowDepth="2" Opacity="0.16"/>
 
-        <Style TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="Foreground" Value="#203040"/>
-        </Style>
+        <!-- Police et couleur des textes : style TexteCommun de App.xaml. -->
+        <Style TargetType="TextBlock" BasedOn="{StaticResource TexteCommun}"/>
 
         <!-- Modèle arrondi et focus visible : style BoutonArrondi de App.xaml. -->
         <Style TargetType="Button" BasedOn="{StaticResource BoutonArrondi}">
@@ -57,8 +55,7 @@
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
             <WrapPanel x:Name="MondesWrapPanel"
                        HorizontalAlignment="Center"
-                       ItemWidth="220"
-                       ItemHeight="230"/>
+                       ItemWidth="220"/>
         </ScrollViewer>
 
         <Button Grid.Row="3"

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Geometrie.Core;
 
 namespace Geometrie.Core.Tests;
@@ -96,5 +97,33 @@ public class TriangleTests
         // Triangle équilatéral de côté 5 : hauteur ≈ 4,33.
         Assert.Null(new ClasseTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.33 }.Valider());
         Assert.Null(new ClasseTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.3 }.Valider());
+    }
+
+    [Fact]
+    public void LaHauteurProposeeParLeMessageEstAcceptee()
+    {
+        // Petit triangle (côté 0,1 : hauteur 0,0866) : la hauteur arrondie au centième s'écarte de plus
+        // de 2 % de la vraie. Le message propose cette valeur arrondie : elle doit passer, sinon l'enfant
+        // tourne en rond. Tous les triangles équilatéraux de côté 0,01 à 3, et des isocèles de base 0,1.
+        for (int milliemes = 10; milliemes <= 3000; milliemes++)
+        {
+            double cote = milliemes / 1000.0;
+            VerifierHauteurProposee(new ClasseTriangle { UneValeur = cote, C1 = cote, C2 = cote, Haut = 1000 });
+            VerifierHauteurProposee(new ClasseTriangle { UneValeur = 0.1, C1 = cote, C2 = cote, Haut = 1000 });
+        }
+
+        static void VerifierHauteurProposee(ClasseTriangle triangle)
+        {
+            string proposee = MessagesJeu.Nombre(triangle.HauteurReelle(), CultureInfo.InvariantCulture);
+
+            if (!triangle.EstCoherent() || proposee == "0")
+            {
+                return;
+            }
+
+            Assert.NotNull(triangle.Valider());
+            triangle.Haut = double.Parse(proposee, CultureInfo.InvariantCulture);
+            Assert.True(triangle.Valider() is null, $"côtés {triangle.UneValeur} / {triangle.C1}, hauteur proposée {proposee}");
+        }
     }
 }

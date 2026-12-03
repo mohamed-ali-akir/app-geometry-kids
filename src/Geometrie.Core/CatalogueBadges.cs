@@ -26,7 +26,7 @@ public static class CatalogueBadges
         new(Serie3, "🔥", "Réussis 3 exercices d'affilée."),
         new(Serie5, "⚡", "Réussis 5 exercices d'affilée."),
         new(PetitFilou, "\U0001F575️", "Trouve le mini-jeu secret."),
-        new(AventurierDesFormes, "🗺️", "Tu as terminé le Mode Aventure."),
+        new(AventurierDesFormes, "🗺️", "Termine le Mode Aventure."),
     ];
 
     public static string Expert(TypeForme forme) => $"Expert {CatalogueFormes.Infos(forme).Nom.ToLowerInvariant()}";

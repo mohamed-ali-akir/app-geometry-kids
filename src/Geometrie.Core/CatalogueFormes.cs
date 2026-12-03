@@ -36,7 +36,7 @@ public static class CatalogueFormes
             () => new ClasseTriangle()),
         new(TypeForme.Ellipse, "Ellipse", "🥚",
             "Ellipse : P ≈ formule de Ramanujan, S = π × grand rayon × petit rayon",
-            "Périmètre ≈ formule de Ramanujan\nSurface = π × grand rayon × petit rayon",
+            "Périmètre ≈ π × (3 × (a + b) − √((3a + b) × (a + 3b)))\navec a = grand rayon et b = petit rayon\nSurface = π × grand rayon × petit rayon",
             "Pour une ellipse, la surface utilise le grand rayon et le petit rayon.",
             () => new ClasseEllipse()),
     ];

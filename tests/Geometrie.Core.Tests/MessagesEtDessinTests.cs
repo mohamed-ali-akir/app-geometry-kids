@@ -57,6 +57,22 @@ public class MessagesEtDessinTests
         string message = MessagesJeu.Progression(new ProgressionResult(10, 20, true, [CatalogueBadges.Serie3]));
         Assert.Contains("Nouveau niveau atteint", message, StringComparison.Ordinal);
         Assert.Contains("🔥 Série de 3", message, StringComparison.Ordinal);
+        Assert.Contains("Nouveau badge débloqué !", message, StringComparison.Ordinal);
+
+        // Deux badges gagnés d'un coup (premier exercice et série de 3, par exemple) : le titre s'accorde.
+        string deux = MessagesJeu.Progression(
+            new ProgressionResult(10, 20, false, [CatalogueBadges.PremierExercice, CatalogueBadges.Serie3]));
+        Assert.Contains("Nouveaux badges débloqués !", deux, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LesBadgesSontDecritsCommeUnDefiAFaire()
+    {
+        // La description s'affiche aussi sur un badge verrouillé : elle dit quoi faire, pas « Tu as terminé ».
+        foreach (InfosBadge badge in CatalogueBadges.Tous)
+        {
+            Assert.DoesNotContain("Tu as", badge.Description, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -100,5 +116,16 @@ public class MessagesEtDessinTests
     public void LEchelleGardeLaFormeDansLaZoneDeDessin(double largeur, double hauteur, double attendue)
     {
         Assert.Equal(attendue, MiseAEchelle.Echelle(largeur, hauteur), 9);
+    }
+
+    [Theory]
+    [InlineData(10, 4, 200, 20)]                 // zone étroite : le plus grand côté fait 200 pixels
+    [InlineData(10, 4, 400, 25)]                 // zone large : on garde 250 pixels au plus
+    [InlineData(5, 5, 100, 20)]                  // même une petite forme se réduit si la place manque
+    [InlineData(10, 4, 0, 25)]                   // place inconnue : taille habituelle
+    [InlineData(10, 4, double.NaN, 25)]
+    public void LEchelleSeReduitQuandLaZoneDeDessinEstEtroite(double largeur, double hauteur, double place, double attendue)
+    {
+        Assert.Equal(attendue, MiseAEchelle.Echelle(largeur, hauteur, place), 9);
     }
 }

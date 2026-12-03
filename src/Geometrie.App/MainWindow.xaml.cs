@@ -33,6 +33,9 @@ namespace Geometrie
         private readonly SessionExercice session;
         private ClasseCalcul? formeDessinee;
 
+        /// <summary>Plus grand côté possible du dessin dans la largeur actuelle du Canvas (voir <see cref="DessinerForme"/>).</summary>
+        private double placeDessin = MiseAEchelle.TailleDessinMax;
+
         public MainWindow(DepotProgression depot)
         {
             InitializeComponent();
@@ -74,13 +77,17 @@ namespace Geometrie
 
         private void GenererButton_Click(object sender, RoutedEventArgs e)
         {
+            // La séance choisit seule l'exercice suivant (monde en cours ou forme choisie) ;
+            // la fenêtre ne fait qu'adapter le message.
+            ClasseCalcul? suivant = session.Generer();
+
             if (session.NiveauAventure is int niveau)
             {
-                LancerExerciceAventure(niveau);
+                AfficherExerciceAventure(niveau, suivant);
                 return;
             }
 
-            if (session.Generer() is not ClasseCalcul exercice)
+            if (suivant is not ClasseCalcul exercice)
             {
                 AfficherResultat("Choisis d'abord une forme.", Couleurs.Erreur);
                 return;
@@ -174,7 +181,7 @@ namespace Geometrie
 
             if (aventure.ShowDialog() == true && aventure.NiveauChoisi is int niveau)
             {
-                LancerExerciceAventure(niveau);
+                AfficherExerciceAventure(niveau, session.LancerAventure(niveau));
             }
         }
 
@@ -192,7 +199,7 @@ namespace Geometrie
             MascotteTextBlock.Text =
                 $"Géo le robot te donne un indice !\n{formule}\nAvec l'indice, tu gagnes moitié moins d'XP.";
 
-            AfficherResultat($"💡 Indice utilisé ! Tu gagnes 50% d'XP en moins pour cet exercice.\n{formule}", Couleurs.Indice);
+            AfficherResultat($"💡 Indice utilisé ! Tu gagnes 50 % d'XP en moins pour cet exercice.\n{formule}", Couleurs.Indice);
         }
 
         private void MiniJeuSecretButton_Click(object sender, RoutedEventArgs e)
@@ -214,7 +221,7 @@ namespace Geometrie
 
             string sauvegarde = Sauvegarder();
             MettreAJourProgression();
-            MascotteTextBlock.Text = "Géo le robot a vu ton clin d'oeil secret ! Badge Petit filou débloqué.";
+            MascotteTextBlock.Text = "Géo le robot a vu ton clin d'œil secret ! Badge Petit filou débloqué.";
 
             // Le niveau gagné peut débloquer « Niveau 5 » : il est annoncé aussi.
             string autresBadges = string.Concat(badges
@@ -228,7 +235,7 @@ namespace Geometrie
         private void ResetProgressionButton_Click(object sender, RoutedEventArgs e)
         {
             MessageBoxResult reponse = MessageBox.Show(
-                "Voulez-vous vraiment remettre la progression à zéro ?",
+                "Veux-tu vraiment remettre la progression à zéro ?",
                 "Réinitialiser la progression",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -250,7 +257,7 @@ namespace Geometrie
         private void QuitterButton_Click(object sender, RoutedEventArgs e)
         {
             MessageBoxResult reponse = MessageBox.Show(
-                "Voulez-vous vraiment quitter ?",
+                "Veux-tu vraiment quitter ?",
                 "Quitter",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
@@ -269,9 +276,10 @@ namespace Geometrie
             }
         }
 
-        private void LancerExerciceAventure(int niveau)
+        /// <summary>Affiche l'exercice d'un monde de l'aventure, ou explique que ce monde est encore verrouillé (exercice null).</summary>
+        private void AfficherExerciceAventure(int niveau, ClasseCalcul? exercice)
         {
-            if (session.LancerAventure(niveau) is not ClasseCalcul exercice)
+            if (exercice is null)
             {
                 AfficherResultat(
                     $"Ce monde est encore verrouillé. Gagne {Aventure.ReussitesParMonde} étoiles dans le monde précédent.",
@@ -490,6 +498,10 @@ namespace Geometrie
             double centreX = largeurCanvas / 2;
             double centreY = hauteurCanvas / 2;
 
+            // Fenêtre étroite : le Canvas peut faire moins de 250 pixels de large, la forme se réduit au lieu
+            // d'être coupée sur les côtés (le Canvas coupe ce qui dépasse).
+            placeDessin = largeurCanvas - 2 * (MargeBord + EpaisseurTrait);
+
             (double hauteurDessin, string etiquette) = forme switch
             {
                 ClasseCarre carre => (
@@ -519,7 +531,7 @@ namespace Geometrie
         /// <summary>Dessine un rectangle centré et renvoie sa hauteur à l'écran.</summary>
         private double DessinerRectangleVisuel(double longueur, double largeur, double centreX, double centreY, string couleur)
         {
-            double echelle = MiseAEchelle.Echelle(longueur, largeur);
+            double echelle = MiseAEchelle.Echelle(longueur, largeur, placeDessin);
             double dessinLargeur = longueur * echelle;
             double dessinHauteur = largeur * echelle;
 
@@ -543,7 +555,7 @@ namespace Geometrie
         /// <summary>Dessine une ellipse centrée et renvoie sa hauteur à l'écran.</summary>
         private double DessinerEllipseVisuel(double rayonHorizontal, double rayonVertical, double centreX, double centreY, string couleur)
         {
-            double echelle = MiseAEchelle.Echelle(rayonHorizontal * 2, rayonVertical * 2);
+            double echelle = MiseAEchelle.Echelle(rayonHorizontal * 2, rayonVertical * 2, placeDessin);
             double dessinLargeur = rayonHorizontal * 2 * echelle;
             double dessinHauteur = rayonVertical * 2 * echelle;
 
@@ -571,7 +583,7 @@ namespace Geometrie
             double decalage = triangle.DecalageSommet();
             double gauche = Math.Min(0, decalage);
             double droite = Math.Max(triangle.UneValeur, decalage);
-            double echelle = MiseAEchelle.Echelle(droite - gauche, triangle.Haut);
+            double echelle = MiseAEchelle.Echelle(droite - gauche, triangle.Haut, placeDessin);
 
             double origineX = centreX - (gauche + droite) / 2 * echelle;
             double baseY = centreY + triangle.Haut * echelle / 2;
