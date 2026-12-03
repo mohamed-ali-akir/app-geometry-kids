@@ -44,8 +44,9 @@ namespace Geometrie
 
         private void DemarrerPartie()
         {
+            // Les textes de départ sont écrits ici seulement, pas aussi dans le XAML.
             jeu.Demarrer();
-            ScoreTextBlock.Text = "Score : 0";
+            ScoreTextBlock.Text = $"Score : {jeu.Score}";
             MessageTextBlock.Text = "Utilise les flèches pour attraper les pommes.";
             Dessiner();
             timer.Start();

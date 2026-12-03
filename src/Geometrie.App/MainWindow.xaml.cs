@@ -29,6 +29,8 @@ namespace Geometrie
 
         private const double EpaisseurTrait = 4;
 
+        private const string MessageDepart = "Choisis une forme, puis génère un exercice ou entre tes dimensions.";
+
         private readonly DepotProgression depot;
         private readonly SessionExercice session;
         private ClasseCalcul? formeDessinee;
@@ -45,10 +47,13 @@ namespace Geometrie
             ResultatChargement chargement = depot.Charger();
             session = new SessionExercice(chargement.Progression);
 
+            // Les textes de départ sont écrits ici seulement, pas aussi dans le XAML : un seul endroit à modifier.
             AfficherChampsSelonForme(null);
             MettreAJourBoutonsFormes(null);
             MettreAJourProgression();
             MettreAJourBoutonGenerer();
+            MettreAJourMascotte(null);
+            ResultatTextBlock.Text = MessageDepart;
             SignalerChargement(chargement);
         }
 
@@ -169,7 +174,7 @@ namespace Geometrie
             EffacerExercice();
             AfficherFormeChoisie();
             MettreAJourMascotte(null);
-            AfficherResultat("Choisis une forme, puis génère un exercice ou entre tes dimensions.", Couleurs.Info);
+            AfficherResultat(MessageDepart, Couleurs.Info);
         }
 
         private void ModeAventureButton_Click(object sender, RoutedEventArgs e)

@@ -247,7 +247,6 @@
                     <TextBlock x:Name="ResultatTextBlock"
                                AutomationProperties.Name="Résultat"
                                AutomationProperties.LiveSetting="Polite"
-                               Text="Choisis une forme, puis génère un exercice ou entre tes dimensions."
                                FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
             </Grid>
@@ -259,20 +258,20 @@
 
                         <UniformGrid Columns="2" Margin="0,0,0,10">
                             <Border Background="#FFF6CB" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="ScoreTextBlock" Text="⭐ Score : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="ScoreTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#EDE4FF" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="NiveauTextBlock" Text="🧠 Niveau : 1" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="NiveauTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#FFE7D7" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="SerieTextBlock" Text="🔥 Série : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="SerieTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#E3F7E9" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="RecordTextBlock" Text="🏆 Record : 0" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="RecordTextBlock" FontSize="16" FontWeight="Bold"/>
                             </Border>
                         </UniformGrid>
 
-                        <TextBlock x:Name="XpTextBlock" Text="XP : 0 / 100"
+                        <TextBlock x:Name="XpTextBlock"
                                    Style="{StaticResource SmallInfo}" FontWeight="SemiBold"/>
                         <ProgressBar x:Name="XpProgressBar" AutomationProperties.Name="XP vers le niveau suivant" Minimum="0" Maximum="100" Height="20"
                                      Margin="0,0,0,14" Foreground="#6FCF97"/>
@@ -300,7 +299,6 @@
                                     <Border Background="#FFFFFF" BorderBrush="#D8EEF7"
                                             BorderThickness="1" CornerRadius="14" Padding="10">
                                         <TextBlock x:Name="MascotteTextBlock"
-                                                   Text="Le périmètre, c'est le tour de la figure !"
                                                    FontSize="16" TextWrapping="Wrap"/>
                                     </Border>
                                 </StackPanel>
