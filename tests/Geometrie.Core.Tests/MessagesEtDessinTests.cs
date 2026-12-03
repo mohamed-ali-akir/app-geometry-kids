@@ -44,8 +44,23 @@ public class MessagesEtDessinTests
     [Fact]
     public void LObjectifDuDernierMondeEstDeTerminerLAventure()
     {
-        Assert.EndsWith("pour ouvrir le monde suivant !", MessagesJeu.ObjectifMonde(1));
-        Assert.EndsWith("pour terminer l'aventure !", MessagesJeu.ObjectifMonde(Aventure.NombreMondes));
+        Assert.EndsWith("pour ouvrir le monde suivant !", MessagesJeu.ObjectifMonde(1, 0));
+        Assert.EndsWith("pour terminer l'aventure !", MessagesJeu.ObjectifMonde(Aventure.NombreMondes, 2));
+    }
+
+    [Fact]
+    public void UnMondeQuiADejaSesEtoilesNEnPrometPlus()
+    {
+        int toutes = Aventure.ReussitesParMonde;
+
+        Assert.Contains("Réussis l'exercice pour gagner une étoile.", MessagesJeu.ConsigneExerciceMonde(1, toutes - 1), StringComparison.Ordinal);
+
+        foreach (int niveau in Enumerable.Range(1, Aventure.NombreMondes))
+        {
+            Assert.DoesNotContain("gagner une étoile", MessagesJeu.ConsigneExerciceMonde(niveau, toutes), StringComparison.Ordinal);
+            Assert.Contains("déjà ses 3 étoiles", MessagesJeu.ConsigneExerciceMonde(niveau, toutes), StringComparison.Ordinal);
+            Assert.DoesNotContain("Objectif", MessagesJeu.ObjectifMonde(niveau, toutes), StringComparison.Ordinal);
+        }
     }
 
     [Fact]

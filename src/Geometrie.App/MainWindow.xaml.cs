@@ -287,12 +287,10 @@ namespace Geometrie
                 return;
             }
 
-            string monde = Aventure.NomDansUnePhrase(niveau);
+            int reussites = Progression.ReussitesNiveauAventure(niveau);
             AfficherFormeChoisie();
-            AfficherExercice(
-                exercice,
-                $"Mode Aventure : {monde} ! Réussis l'exercice pour gagner une étoile. Ensuite, clique sur Suivant.");
-            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau);
+            AfficherExercice(exercice, MessagesJeu.ConsigneExerciceMonde(niveau, reussites));
+            MascotteTextBlock.Text = MessagesJeu.ObjectifMonde(niveau, reussites);
         }
 
         /// <summary>

@@ -101,11 +101,31 @@ public static class MessagesJeu
         return message;
     }
 
-    /// <summary>Mot de la mascotte à l'entrée d'un monde : le dernier monde n'en ouvre pas d'autre, il termine l'aventure.</summary>
-    public static string ObjectifMonde(int niveau)
+    /// <summary>
+    /// Mot de la mascotte à l'entrée d'un monde : le dernier monde n'en ouvre pas d'autre, il termine l'aventure.
+    /// Un monde qui a déjà toutes ses étoiles n'a plus d'objectif : il se rejoue pour s'entraîner.
+    /// </summary>
+    public static string ObjectifMonde(int niveau, int reussites)
     {
+        string monde = Core.Aventure.NomDansUnePhrase(niveau);
+
+        if (reussites >= Core.Aventure.ReussitesParMonde)
+        {
+            return $"Bienvenue dans {monde}. Tu as déjà ses {Core.Aventure.ReussitesParMonde} étoiles : rejoue autant que tu veux !";
+        }
+
         string objectif = niveau == Core.Aventure.NombreMondes ? "terminer l'aventure" : "ouvrir le monde suivant";
-        return $"Bienvenue dans {Core.Aventure.NomDansUnePhrase(niveau)}. Objectif : {Core.Aventure.ReussitesParMonde} réussites pour {objectif} !";
+        return $"Bienvenue dans {monde}. Objectif : {Core.Aventure.ReussitesParMonde} réussites pour {objectif} !";
+    }
+
+    /// <summary>Consigne d'un exercice de l'aventure : pas d'étoile promise dans un monde qui les a déjà toutes.</summary>
+    public static string ConsigneExerciceMonde(int niveau, int reussites)
+    {
+        string monde = Core.Aventure.NomDansUnePhrase(niveau);
+        string etoile = reussites >= Core.Aventure.ReussitesParMonde
+            ? $"Ce monde a déjà ses {Core.Aventure.ReussitesParMonde} étoiles : tu t'entraînes pour le plaisir."
+            : "Réussis l'exercice pour gagner une étoile.";
+        return $"Mode Aventure : {monde} ! {etoile} Ensuite, clique sur Suivant.";
     }
 
     /// <summary>Petit mot quand la série atteint 3 ou 5 réussites, sinon une chaîne vide.</summary>
