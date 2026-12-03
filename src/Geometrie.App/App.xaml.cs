@@ -19,12 +19,36 @@ namespace Geometrie
         {
             base.OnStartup(e);
 
-            DispatcherUnhandledException += SurErreurInterface;
             AppDomain.CurrentDomain.UnhandledException += (_, args) => journal.Ecrire(args.ExceptionObject as Exception);
+            Demarrer(() => new MainWindow(new DepotProgression(DepotProgression.FichierParDefaut)));
+        }
 
-            var fenetre = new MainWindow(new DepotProgression(DepotProgression.FichierParDefaut));
-            MainWindow = fenetre;
-            fenetre.Show();
+        /// <summary>
+        /// Ouvre la fenêtre principale, puis seulement branche le filet de sécurité. Branché avant, il rattrapait
+        /// aussi une erreur au démarrage : l'enfant lisait « Tu peux continuer à jouer » et le programme restait
+        /// lancé sans aucune fenêtre. Une erreur au démarrage est notée, expliquée, et l'application se ferme.
+        /// </summary>
+        private void Demarrer(Func<Window> creerFenetre)
+        {
+            try
+            {
+                Window fenetre = creerFenetre();
+                MainWindow = fenetre;
+                fenetre.Show();
+            }
+            catch (Exception erreur)
+            {
+                journal.Ecrire(erreur);
+                MessageBox.Show(
+                    "Géo le robot n'a pas réussi à ouvrir le jeu.\nDemande de l'aide à un adulte.",
+                    "Petit souci",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                Shutdown(1);
+                return;
+            }
+
+            DispatcherUnhandledException += SurErreurInterface;
         }
 
         /// <summary>
