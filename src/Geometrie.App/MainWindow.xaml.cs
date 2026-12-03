@@ -346,6 +346,10 @@ namespace Geometrie
                 bouton.Background = Couleurs.Pinceau(selectionne ? "#FFD76B" : "#F7FBFF");
                 bouton.BorderBrush = Couleurs.Pinceau(selectionne ? "#EEA83B" : "#B9DCEB");
                 bouton.FontWeight = selectionne ? FontWeights.Bold : FontWeights.SemiBold;
+
+                // La forme choisie ne se voyait qu'à la couleur : un lecteur d'écran l'annonce aussi.
+                string nom = CatalogueFormes.Infos(Enum.Parse<TypeForme>((string)bouton.Tag)).Nom;
+                AutomationProperties.SetName(bouton, selectionne ? $"{nom}, forme choisie" : nom);
             }
         }
 
@@ -664,14 +668,26 @@ namespace Geometrie
                 {
                     Width = 86,
                     Height = 88,
-                    Margin = new Thickness(0, 0, 8, 8),
                     CornerRadius = new CornerRadius(14),
                     BorderThickness = new Thickness(2),
                     BorderBrush = Couleurs.Pinceau(estDebloque ? "#E4A72A" : "#C6CED6"),
                     Background = Couleurs.Pinceau(estDebloque ? "#FFF2B8" : "#EEF1F4"),
-                    Opacity = estDebloque ? 1 : 0.68,
+                    Opacity = estDebloque ? 1 : 0.68
+                };
+
+                // La description n'était qu'une infobulle de souris. Le badge devient un élément qu'on atteint
+                // au clavier (l'infobulle s'ouvre aussi au focus) et qu'un lecteur d'écran lit en entier.
+                var badgeAccessible = new Label
+                {
+                    Content = carte,
+                    Padding = new Thickness(0),
+                    Margin = new Thickness(0, 0, 8, 8),
+                    Focusable = true,
+                    IsTabStop = true,
                     ToolTip = badge.Description
                 };
+                AutomationProperties.SetName(badgeAccessible, $"Badge {badge.Nom}, {(estDebloque ? "débloqué" : "verrouillé")}");
+                AutomationProperties.SetHelpText(badgeAccessible, badge.Description);
 
                 var pile = new StackPanel
                 {
@@ -703,7 +719,7 @@ namespace Geometrie
                 });
 
                 carte.Child = pile;
-                BadgesWrapPanel.Children.Add(carte);
+                BadgesWrapPanel.Children.Add(badgeAccessible);
             }
         }
 

@@ -120,15 +120,15 @@
 
                         <Label Content="Je choisis une forme"/>
                         <UniformGrid Columns="2" Margin="0,2,0,12">
-                            <Button x:Name="CarreButton" Tag="Carre" AutomationProperties.Name="Carré" Content="◼ Carré"
+                            <Button x:Name="CarreButton" Tag="Carre" Content="◼ Carré"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="RectangleButton" Tag="Rectangle" AutomationProperties.Name="Rectangle" Content="▭ Rectangle"
+                            <Button x:Name="RectangleButton" Tag="Rectangle" Content="▭ Rectangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="CercleButton" Tag="Cercle" AutomationProperties.Name="Cercle" Content="⚪ Cercle"
+                            <Button x:Name="CercleButton" Tag="Cercle" Content="⚪ Cercle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="TriangleButton" Tag="Triangle" AutomationProperties.Name="Triangle" Content="🔺 Triangle"
+                            <Button x:Name="TriangleButton" Tag="Triangle" Content="🔺 Triangle"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="EllipseButton" Tag="Ellipse" AutomationProperties.Name="Ellipse" Content="🥚 Ellipse"
+                            <Button x:Name="EllipseButton" Tag="Ellipse" Content="🥚 Ellipse"
                                     Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
                         </UniformGrid>
 
@@ -190,7 +190,8 @@
                         <TextBox x:Name="SurfaceTextBox" AutomationProperties.Name="Surface"/>
 
                         <WrapPanel Margin="0,12,0,0">
-                            <Button x:Name="ValiderButton" Content="Valider mes réponses"
+                            <!-- Entrée dans un champ valide les réponses (IsDefault). -->
+                            <Button x:Name="ValiderButton" Content="Valider mes réponses" IsDefault="True"
                                     Background="#BFE8C7" BorderBrush="#79C98A"
                                     Click="ValiderButton_Click"/>
                             <Button x:Name="FormuleButton" Content="💡 Formule" AutomationProperties.Name="Formule (indice)"

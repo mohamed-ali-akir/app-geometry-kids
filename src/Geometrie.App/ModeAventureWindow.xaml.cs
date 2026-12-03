@@ -1,13 +1,15 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Geometrie.Core;
 
 namespace Geometrie
 {
     public partial class ModeAventureWindow : Window
     {
+        /// <summary>Contraste de 5,3 sur le blanc des cartes (4,5 exigés pour un texte de cette taille).</summary>
+        private const string CouleurEtoiles = "#8A6500";
+
         private readonly Progression progression;
 
         public int? NiveauChoisi { get; private set; }
@@ -70,7 +72,8 @@ namespace Geometrie
                 {
                     Text = Aventure.Etoiles(debloque ? reussites : 0),
                     FontSize = 20,
-                    Foreground = Brushes.Goldenrod,
+                    // Or foncé : le doré clair (Goldenrod) n'avait qu'un contraste de 2,2 sur le fond blanc de la carte.
+                    Foreground = Couleurs.Pinceau(CouleurEtoiles),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     TextAlignment = TextAlignment.Center
                 });
