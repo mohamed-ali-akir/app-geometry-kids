@@ -81,6 +81,19 @@ public class MessagesEtDessinTests
     }
 
     [Fact]
+    public void LesBadgesSontAnnoncesPartoutParLaMemePhrase()
+    {
+        string aventurier = CatalogueBadges.AventurierDesFormes;
+
+        Assert.Equal(string.Empty, MessagesJeu.NouveauxBadges([]));
+        Assert.Equal($"\nNouveau badge débloqué ! {CatalogueBadges.Icone(aventurier)} {aventurier}", MessagesJeu.NouveauxBadges([aventurier]));
+        Assert.EndsWith(
+            MessagesJeu.NouveauxBadges([aventurier]),
+            MessagesJeu.Aventure(new AventureResult(Aventure.NombreMondes, Aventure.ReussitesParMonde, true, false, true, true)),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LesBadgesSontDecritsCommeUnDefiAFaire()
     {
         // La description s'affiche aussi sur un badge verrouillé : elle dit quoi faire, pas « Tu as terminé ».

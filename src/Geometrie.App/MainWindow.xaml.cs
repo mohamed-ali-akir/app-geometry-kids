@@ -224,9 +224,7 @@ namespace Geometrie
             MascotteTextBlock.Text = "Géo le robot a vu ton clin d'œil secret ! Badge Petit filou débloqué.";
 
             // Le niveau gagné peut débloquer « Niveau 5 » : il est annoncé aussi.
-            string autresBadges = string.Concat(badges
-                .Where(badge => badge != CatalogueBadges.PetitFilou)
-                .Select(badge => $"\nNouveau badge débloqué ! {CatalogueBadges.Icone(badge)} {badge}"));
+            string autresBadges = MessagesJeu.NouveauxBadges([.. badges.Where(badge => badge != CatalogueBadges.PetitFilou)]);
             AfficherResultat(
                 $"{CatalogueBadges.Icone(CatalogueBadges.PetitFilou)} Badge secret débloqué : Petit filou ! Tu gagnes aussi +1 niveau, une seule fois.{autresBadges}{sauvegarde}",
                 Couleurs.Badge);

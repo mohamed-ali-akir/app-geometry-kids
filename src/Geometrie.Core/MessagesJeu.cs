@@ -58,15 +58,26 @@ public static class MessagesJeu
             message += "\n🏆 Nouveau niveau atteint !";
         }
 
-        if (resultat.NouveauxBadges.Count > 0)
+        return message + NouveauxBadges(resultat.NouveauxBadges);
+    }
+
+    /// <summary>
+    /// Annonce des badges gagnés, sur une ligne et accordée au nombre (« Nouveaux badges débloqués ! »),
+    /// ou une chaîne vide s'il n'y en a aucun. Une seule phrase pour toutes les façons de gagner un badge.
+    /// </summary>
+    public static string NouveauxBadges(IReadOnlyCollection<string> badges)
+    {
+        ArgumentNullException.ThrowIfNull(badges);
+
+        if (badges.Count == 0)
         {
-            string badges = string.Join(", ", resultat.NouveauxBadges.Select(badge => $"{CatalogueBadges.Icone(badge)} {badge}"));
-            message += resultat.NouveauxBadges.Count > 1
-                ? $"\nNouveaux badges débloqués ! {badges}"
-                : $"\nNouveau badge débloqué ! {badges}";
+            return string.Empty;
         }
 
-        return message;
+        string liste = string.Join(", ", badges.Select(badge => $"{CatalogueBadges.Icone(badge)} {badge}"));
+        return badges.Count > 1
+            ? $"\nNouveaux badges débloqués ! {liste}"
+            : $"\nNouveau badge débloqué ! {liste}";
     }
 
     /// <summary>Étoile gagnée, monde débloqué ou fin de l'aventure.</summary>
@@ -95,7 +106,7 @@ public static class MessagesJeu
 
         if (resultat.BadgeDebloque)
         {
-            message += $"\nNouveau badge débloqué ! {CatalogueBadges.Icone(CatalogueBadges.AventurierDesFormes)} {CatalogueBadges.AventurierDesFormes}";
+            message += NouveauxBadges([CatalogueBadges.AventurierDesFormes]);
         }
 
         return message;
