@@ -13,8 +13,6 @@
     </Window.Background>
 
     <Window.Resources>
-        <DropShadowEffect x:Key="AdventureShadow" BlurRadius="14" ShadowDepth="2" Opacity="0.16"/>
-
         <!-- Police et couleur des textes : style TexteCommun de App.xaml. -->
         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteCommun}"/>
 

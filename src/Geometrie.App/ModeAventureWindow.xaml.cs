@@ -42,7 +42,7 @@ namespace Geometrie
                     Background = Couleurs.Pinceau(debloque ? "#FFFFFF" : "#EEF1F4"),
                     Opacity = debloque ? 1 : 0.68,
                     Padding = new Thickness(14),
-                    Effect = (System.Windows.Media.Effects.Effect)Resources["AdventureShadow"]
+                    Effect = (System.Windows.Media.Effects.Effect)FindResource("OmbreDouce")
                 };
 
                 var pile = new StackPanel();

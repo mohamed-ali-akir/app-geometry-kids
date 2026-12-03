@@ -13,8 +13,6 @@
     </Window.Background>
 
     <Window.Resources>
-        <DropShadowEffect x:Key="SoftShadow" BlurRadius="16" ShadowDepth="2" Opacity="0.16"/>
-
         <!-- Police et couleur des textes : style TexteCommun de App.xaml. -->
         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteCommun}"/>
 
@@ -52,7 +50,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="18"/>
             <Setter Property="Padding" Value="18"/>
-            <Setter Property="Effect" Value="{StaticResource SoftShadow}"/>
+            <Setter Property="Effect" Value="{StaticResource OmbreDouce}"/>
         </Style>
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
@@ -243,7 +241,7 @@
                 <Border x:Name="ResultatBorder" Grid.Row="1" Background="#FFF7D6"
                         BorderBrush="#F3D36B" BorderThickness="2"
                         CornerRadius="18" Padding="18" Margin="0,18,0,0"
-                        Effect="{StaticResource SoftShadow}">
+                        Effect="{StaticResource OmbreDouce}">
                     <TextBlock x:Name="ResultatTextBlock"
                                AutomationProperties.Name="Résultat"
                                AutomationProperties.LiveSetting="Polite"
