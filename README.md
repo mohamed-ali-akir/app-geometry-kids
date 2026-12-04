@@ -52,7 +52,7 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 dotnet test
 ```
 
-Les tests xUnit couvrent le Core : formules, exercices générés au hasard, lecture des saisies, correction, séance d'exercices, score, XP, badges, Mode Aventure, règles du Snake, messages affichés, sauvegarde (fichier abîmé, verrouillé, trop grand) et journal des erreurs.
+Les tests xUnit couvrent le Core : formules, exercices générés au hasard, lecture des saisies, correction, séance d'exercices, score, XP, badges, Mode Aventure, règles du Snake, messages affichés, sauvegarde (fichier abîmé, verrouillé, trop grand, fichier temporaire laissé par une coupure) et journal des erreurs.
 
 Le Core ne dépend pas de Windows : ses tests tournent aussi sous Linux, et la CI le vérifie à chaque pull request et à chaque push sur `main`.
 
