@@ -122,8 +122,9 @@ namespace Geometrie
             }
 
             NiveauChoisi = niveau;
+
+            // La fenêtre est ouverte par ShowDialog : donner un DialogResult la ferme déjà.
             DialogResult = true;
-            Close();
         }
 
         private void FermerButton_Click(object sender, RoutedEventArgs e)
