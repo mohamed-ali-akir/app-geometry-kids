@@ -143,6 +143,11 @@ public class SessionExerciceTests
 
         session.Generer();
         Assert.False(session.FormuleUtilisee);
+
+        // Lancer un monde du Mode Aventure remet aussi la pénalité à zéro (DOSSIER_TECHNIQUE, bouton Formule).
+        session.UtiliserFormule();
+        session.LancerAventure(1);
+        Assert.False(session.FormuleUtilisee);
     }
 
     [Fact]

@@ -252,8 +252,11 @@ public class ProgressionTests
         Assert.InRange(progression.XP, 0, Progression.XpParNiveau - 1);
         Assert.Equal(Progression.CompteurMax, progression.MeilleureSerie);
 
-        // Les gains suivants ne font pas déborder les compteurs dans le négatif.
-        progression.EnregistrerResultat(TypeForme.Carre, true, true, defiRapide: true);
+        // Les gains suivants ne font pas déborder les compteurs dans le négatif. L'XP est mise juste sous un
+        // niveau : sans cela, le gain ne faisait pas monter de niveau et le test ne prouvait rien sur Niveau.
+        progression.XP = Progression.XpParNiveau - 1;
+        ProgressionResult gain = progression.EnregistrerResultat(TypeForme.Carre, true, true, defiRapide: true);
+        Assert.True(gain.NiveauGagne);
         Assert.True(progression.Score > 0);
         Assert.True(progression.Niveau > 0);
     }

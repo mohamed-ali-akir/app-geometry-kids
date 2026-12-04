@@ -78,7 +78,7 @@ Les formes gardent les noms de la première version du projet. Pour les lire :
 
 La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`.
 
-- L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit. Chaque écriture a son propre fichier temporaire : deux fenêtres de l'application ouvertes en même temps ne se gênent pas.
+- L'écriture passe par un fichier temporaire, ensuite renommé : une coupure de courant ne laisse jamais un fichier à moitié écrit. Chaque écriture a son propre fichier temporaire : deux fenêtres de l'application ouvertes en même temps ne se gênent pas. Un fichier temporaire laissé par une écriture coupée est supprimé au chargement suivant, s'il a plus d'une heure (plus jeune, il peut appartenir à une autre fenêtre en train d'enregistrer).
 - Si le fichier est abîmé, il est renommé en `progression.abimee-<date>.json` avant de repartir de zéro : rien n'est perdu définitivement, et l'ouverture suivante ne refait pas de copie.
 - Si le fichier ne peut pas être lu (verrouillé par un autre programme), il n'est pas écrasé pendant la séance.
 - Si le disque refuse l'écriture, l'application continue et prévient l'enfant.
@@ -145,7 +145,7 @@ Le bouton `💡 Formule` aide l'enfant sans donner la réponse numérique finale
 - En échange, l'XP gagnée sur l'exercice est divisée par deux.
 - Le score reste normal.
 - La pénalité ne s'applique qu'une seule fois par exercice, même si l'enfant clique plusieurs fois.
-- La pénalité est réinitialisée quand un nouvel exercice est généré, quand la forme change, avec le bouton Réinitialiser ou avec le Défi rapide.
+- La pénalité est réinitialisée quand un nouvel exercice est généré, quand la forme change, avec le bouton Réinitialiser, avec le Défi rapide ou en lançant un monde du Mode Aventure. La mascotte retire alors la formule affichée.
 
 Ce choix encourage l'apprentissage : l'enfant peut demander un indice, comprendre la méthode, puis garder un petit défi pour progresser.
 

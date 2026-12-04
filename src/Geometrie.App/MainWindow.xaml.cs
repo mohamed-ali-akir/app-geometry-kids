@@ -77,7 +77,7 @@ namespace Geometrie
             EffacerExercice();
             AfficherFormeChoisie();
             MettreAJourMascotte(forme);
-            AfficherResultat("Entre tes dimensions ou clique sur Générer un exercice.", Couleurs.Info);
+            AfficherResultat("Entre tes dimensions ou clique sur Générer.", Couleurs.Info);
         }
 
         private void GenererButton_Click(object sender, RoutedEventArgs e)
@@ -98,6 +98,9 @@ namespace Geometrie
                 return;
             }
 
+            // Le nouvel exercice remet la pénalité de l'indice à zéro : la mascotte retire aussi la formule
+            // et l'annonce « moitié moins d'XP », comme le font déjà le défi rapide et l'aventure.
+            MettreAJourMascotte(exercice.Type);
             AfficherExercice(exercice, "À toi de jouer ! Calcule le périmètre et la surface.");
         }
 
@@ -106,7 +109,7 @@ namespace Geometrie
             ClasseCalcul exercice = session.LancerDefiRapide();
             AfficherFormeChoisie();
             MettreAJourMascotte(exercice.Type);
-            AfficherExercice(exercice, "Défi rapide lancé ! Si tout est juste, tu gagnes 5 points bonus.");
+            AfficherExercice(exercice, $"Défi rapide lancé ! Si tout est juste, tu gagnes {Progression.BonusDefiRapide} points bonus.");
         }
 
         private void ValiderButton_Click(object sender, RoutedEventArgs e)

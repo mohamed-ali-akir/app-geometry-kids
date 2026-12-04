@@ -33,6 +33,12 @@ public sealed class DepotProgression
     /// </summary>
     public const long TailleMax = 1024 * 1024;
 
+    /// <summary>
+    /// Âge à partir duquel un fichier temporaire est considéré comme oublié par une écriture coupée. Une écriture
+    /// dure quelques millisecondes : en dessous, il peut appartenir à une autre fenêtre en train d'enregistrer.
+    /// </summary>
+    public static readonly TimeSpan AgeTemporaireOublie = TimeSpan.FromHours(1);
+
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
 
     private bool ecritureInterdite;
@@ -52,6 +58,8 @@ public sealed class DepotProgression
 
     public ResultatChargement Charger()
     {
+        NettoyerTemporairesOublies();
+
         if (!File.Exists(Fichier))
         {
             return new ResultatChargement(new Progression(), EtatChargement.Nouvelle, null);
@@ -138,6 +146,45 @@ public sealed class DepotProgression
         catch (Exception erreur) when (erreur is IOException or UnauthorizedAccessException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Supprime les fichiers temporaires qu'une écriture coupée (coupure de courant, arrêt forcé) a laissés à côté
+    /// de la sauvegarde : sans ce ménage, ils s'accumulaient à chaque coupure. Seuls les noms écrits par
+    /// <see cref="Sauvegarder"/> et plus vieux que <see cref="AgeTemporaireOublie"/> sont retirés.
+    /// </summary>
+    private void NettoyerTemporairesOublies()
+    {
+        string dossier = Path.GetDirectoryName(Path.GetFullPath(Fichier))!;
+        string prefixe = Path.GetFileName(Fichier) + ".";
+        const string Extension = ".tmp";
+        DateTime limite = DateTime.UtcNow - AgeTemporaireOublie;
+
+        try
+        {
+            if (!Directory.Exists(dossier))
+            {
+                return;
+            }
+
+            foreach (string chemin in Directory.EnumerateFiles(dossier, prefixe + "*" + Extension))
+            {
+                // Sous Windows, le motif « *.tmp » accepte aussi « .tmpx » : on revérifie le nom exact.
+                string nom = Path.GetFileName(chemin);
+                bool nomDeSauvegarde = nom.StartsWith(prefixe, StringComparison.Ordinal)
+                    && nom.EndsWith(Extension, StringComparison.Ordinal)
+                    && Guid.TryParseExact(nom[prefixe.Length..^Extension.Length], "N", out _);
+
+                if (nomDeSauvegarde && File.GetLastWriteTimeUtc(chemin) < limite)
+                {
+                    TryDelete(chemin);
+                }
+            }
+        }
+        catch (Exception erreur) when (erreur is IOException or UnauthorizedAccessException)
+        {
+            // Le ménage est un plus : un dossier illisible ne doit pas empêcher de charger la progression.
         }
     }
 

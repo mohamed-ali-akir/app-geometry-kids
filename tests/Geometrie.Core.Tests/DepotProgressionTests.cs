@@ -46,6 +46,43 @@ public sealed class DepotProgressionTests : IDisposable
     }
 
     [Fact]
+    public void UnFichierTemporaireOublieParUneCoupureEstNettoyeAuChargement()
+    {
+        // Une coupure de courant en pleine écriture laisse un « progression.json.<guid>.tmp ».
+        var depot = new DepotProgression(Fichier);
+        Assert.True(depot.Sauvegarder(new Progression { Score = 3 }));
+        string oublie = $"{Fichier}.{Guid.NewGuid():N}.tmp";
+        string recent = $"{Fichier}.{Guid.NewGuid():N}.tmp";
+        string autre = Path.Combine(dossier, "notes.tmp");
+        File.WriteAllText(oublie, "{");
+        File.WriteAllText(recent, "{");
+        File.WriteAllText(autre, "à garder");
+        File.SetLastWriteTimeUtc(oublie, DateTime.UtcNow - DepotProgression.AgeTemporaireOublie - TimeSpan.FromMinutes(1));
+        File.SetLastWriteTimeUtc(autre, DateTime.UtcNow.AddDays(-2));
+
+        ResultatChargement resultat = new DepotProgression(Fichier).Charger();
+
+        Assert.Equal(3, resultat.Progression.Score);
+        Assert.False(File.Exists(oublie));
+        // Un fichier récent peut être celui qu'une autre fenêtre écrit encore ; un fichier d'un autre nom n'est pas à nous.
+        Assert.True(File.Exists(recent));
+        Assert.True(File.Exists(autre));
+    }
+
+    [Fact]
+    public void UnFichierTemporaireOublieSansSauvegardeEstAussiNettoye()
+    {
+        // La toute première écriture a été coupée : il n'y a pas encore de progression.json.
+        Directory.CreateDirectory(dossier);
+        string oublie = $"{Fichier}.{Guid.NewGuid():N}.tmp";
+        File.WriteAllText(oublie, "{");
+        File.SetLastWriteTimeUtc(oublie, DateTime.UtcNow.AddDays(-1));
+
+        Assert.Equal(EtatChargement.Nouvelle, new DepotProgression(Fichier).Charger().Etat);
+        Assert.False(File.Exists(oublie));
+    }
+
+    [Fact]
     public void UneSauvegardeEnCoursDansUneAutreFenetreNeBloquePasLaSienne()
     {
         // Deux fenêtres de l'application ouvertes en même temps : l'autre est en train d'écrire son fichier

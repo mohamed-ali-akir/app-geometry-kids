@@ -12,6 +12,9 @@ public class Progression
     public const int XpParNiveau = 100;
     public const int ReussitesPourExpert = 3;
 
+    /// <summary>Points en plus d'un défi rapide tout juste : la fenêtre annonce cette même valeur.</summary>
+    public const int BonusDefiRapide = 5;
+
     /// <summary>
     /// Plafond des compteurs relus dans une sauvegarde : un fichier modifié à la main ne peut pas les faire
     /// déborder (un <c>int</c> qui dépasse sa limite devient négatif).
@@ -57,7 +60,7 @@ public class Progression
 
         if (toutCorrect && defiRapide)
         {
-            points += 5;
+            points += BonusDefiRapide;
         }
 
         Score += points;
