@@ -145,7 +145,7 @@ Le bouton `💡 Formule` aide l'enfant sans donner la réponse numérique finale
 - En échange, l'XP gagnée sur l'exercice est divisée par deux.
 - Le score reste normal.
 - La pénalité ne s'applique qu'une seule fois par exercice, même si l'enfant clique plusieurs fois.
-- La pénalité est réinitialisée quand un nouvel exercice est généré, quand la forme change, avec le bouton Réinitialiser ou avec le Défi rapide.
+- La pénalité est réinitialisée quand un nouvel exercice est généré, quand la forme change, avec le bouton Réinitialiser, avec le Défi rapide ou en lançant un monde du Mode Aventure. La mascotte retire alors la formule affichée.
 
 Ce choix encourage l'apprentissage : l'enfant peut demander un indice, comprendre la méthode, puis garder un petit défi pour progresser.
 
