@@ -103,10 +103,11 @@ namespace Geometrie
                 jouer.Click += JouerButton_Click;
 
                 // Sans nom propre à chaque monde, un lecteur d'écran annoncerait cinq boutons « Jouer » identiques.
-                string etat = debloque
-                    ? $"{reussites} étoile{(reussites > 1 ? "s" : string.Empty)} sur {Aventure.ReussitesParMonde}"
-                    : "verrouillé";
-                AutomationProperties.SetName(jouer, $"{(debloque ? "Jouer" : "Verrouillé")} : {monde.Nom}, {etat}");
+                // « Verrouillé » une seule fois : le nom disait « Verrouillé : <monde>, verrouillé ».
+                string nomAccessible = debloque
+                    ? $"Jouer : {monde.Nom}, {reussites} étoile{(reussites > 1 ? "s" : string.Empty)} sur {Aventure.ReussitesParMonde}"
+                    : $"Verrouillé : {monde.Nom}";
+                AutomationProperties.SetName(jouer, nomAccessible);
 
                 pile.Children.Add(jouer);
                 carte.Child = pile;
