@@ -13,6 +13,8 @@
     </Window.Background>
 
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVersVisibilite"/>
+
         <!-- Police et couleur des textes : style TexteCommun de App.xaml. -->
         <Style TargetType="TextBlock" BasedOn="{StaticResource TexteCommun}"/>
 
@@ -91,7 +93,7 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,16">
-            <Button x:Name="MiniJeuSecretButton" Content="?"
+            <Button Content="?"
                     DockPanel.Dock="Right"
                     Width="34" MinHeight="34" Padding="0"
                     Margin="12,2,0,0"
@@ -99,7 +101,7 @@
                     Opacity="0.7"
                     ToolTip="Mini surprise"
                     AutomationProperties.Name="Mini surprise"
-                    Click="MiniJeuSecretButton_Click"/>
+                    Command="{Binding MiniJeuSecretCommande}"/>
             <TextBlock Text="Je révise la géométrie !"
                        FontSize="36" FontWeight="Bold" Foreground="#1F6F8B"/>
         </DockPanel>
@@ -119,87 +121,128 @@
                         <TextBlock Text="Mon exercice" Style="{StaticResource SectionTitle}"/>
 
                         <Label Content="Je choisis une forme"/>
-                        <UniformGrid Columns="2" Margin="0,2,0,12">
-                            <Button x:Name="CarreButton" Tag="Carre" Content="◼ Carré"
-                                    Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="RectangleButton" Tag="Rectangle" Content="▭ Rectangle"
-                                    Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="CercleButton" Tag="Cercle" Content="⚪ Cercle"
-                                    Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="TriangleButton" Tag="Triangle" Content="🔺 Triangle"
-                                    Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                            <Button x:Name="EllipseButton" Tag="Ellipse" Content="🥚 Ellipse"
-                                    Style="{StaticResource ShapeButton}" Click="FormeButton_Click"/>
-                        </UniformGrid>
+                        <ItemsControl ItemsSource="{Binding Formes}" Margin="0,2,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Valeurs de la forme non choisie ; pas d'attribut local, il gagnerait sur le déclencheur.
+                                         Le nom accessible annonce aussi la forme choisie, qui ne se voyait qu'à la couleur. -->
+                                    <Button Content="{Binding Contenu}"
+                                            Command="{Binding ChoisirCommande}"
+                                            AutomationProperties.Name="{Binding NomAccessible}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource ShapeButton}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding EstChoisie}" Value="True">
+                                                        <Setter Property="Background" Value="#FFD76B"/>
+                                                        <Setter Property="BorderBrush" Value="#EEA83B"/>
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
                         <TextBlock Text="Dimensions" Style="{StaticResource SectionTitle}" Margin="0,10,0,10"/>
 
-                        <StackPanel x:Name="CarrePanel" Visibility="Collapsed">
+                        <StackPanel Visibility="{Binding EstCarre, Converter={StaticResource BoolVersVisibilite}}">
                             <Label Content="Côté"/>
-                            <TextBox x:Name="CoteTextBox" AutomationProperties.Name="Côté"/>
+                            <TextBox x:Name="CoteTextBox" AutomationProperties.Name="Côté"
+                                     Text="{Binding Cote, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="RectanglePanel" Visibility="Collapsed">
+                        <StackPanel Visibility="{Binding EstRectangle, Converter={StaticResource BoolVersVisibilite}}">
                             <Label Content="Longueur"/>
-                            <TextBox x:Name="LongueurTextBox" AutomationProperties.Name="Longueur"/>
+                            <TextBox x:Name="LongueurTextBox" AutomationProperties.Name="Longueur"
+                                     Text="{Binding Longueur, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Content="Largeur"/>
-                            <TextBox x:Name="LargeurTextBox" AutomationProperties.Name="Largeur"/>
+                            <TextBox x:Name="LargeurTextBox" AutomationProperties.Name="Largeur"
+                                     Text="{Binding Largeur, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="CerclePanel" Visibility="Collapsed">
+                        <StackPanel Visibility="{Binding EstCercle, Converter={StaticResource BoolVersVisibilite}}">
                             <Label Content="Rayon"/>
-                            <TextBox x:Name="RayonTextBox" AutomationProperties.Name="Rayon"/>
+                            <TextBox x:Name="RayonTextBox" AutomationProperties.Name="Rayon"
+                                     Text="{Binding Rayon, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="TrianglePanel" Visibility="Collapsed">
+                        <StackPanel Visibility="{Binding EstTriangle, Converter={StaticResource BoolVersVisibilite}}">
                             <Label Content="Base"/>
-                            <TextBox x:Name="BaseTextBox" AutomationProperties.Name="Base"/>
+                            <TextBox x:Name="BaseTextBox" AutomationProperties.Name="Base"
+                                     Text="{Binding BaseTriangle, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Content="Côté 1"/>
-                            <TextBox x:Name="C1TextBox" AutomationProperties.Name="Côté 1"/>
+                            <TextBox x:Name="C1TextBox" AutomationProperties.Name="Côté 1"
+                                     Text="{Binding Cote1, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Content="Côté 2"/>
-                            <TextBox x:Name="C2TextBox" AutomationProperties.Name="Côté 2"/>
+                            <TextBox x:Name="C2TextBox" AutomationProperties.Name="Côté 2"
+                                     Text="{Binding Cote2, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Content="Hauteur"/>
-                            <TextBox x:Name="HauteurTextBox" AutomationProperties.Name="Hauteur"/>
+                            <TextBox x:Name="HauteurTextBox" AutomationProperties.Name="Hauteur"
+                                     Text="{Binding Hauteur, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
-                        <StackPanel x:Name="EllipsePanel" Visibility="Collapsed">
+                        <StackPanel Visibility="{Binding EstEllipse, Converter={StaticResource BoolVersVisibilite}}">
                             <Label Content="Grand rayon"/>
-                            <TextBox x:Name="GrandRayonTextBox" AutomationProperties.Name="Grand rayon"/>
+                            <TextBox x:Name="GrandRayonTextBox" AutomationProperties.Name="Grand rayon"
+                                     Text="{Binding GrandRayon, UpdateSourceTrigger=PropertyChanged}"/>
                             <Label Content="Petit rayon"/>
-                            <TextBox x:Name="PetitRayonTextBox" AutomationProperties.Name="Petit rayon"/>
+                            <TextBox x:Name="PetitRayonTextBox" AutomationProperties.Name="Petit rayon"
+                                     Text="{Binding PetitRayon, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <WrapPanel Margin="0,12,0,6">
-                            <Button x:Name="GenererButton" Content="Générer"
-                                    Background="#BDE7F6" Click="GenererButton_Click"/>
-                            <Button x:Name="DefiRapideButton" Content="Défi rapide"
-                                    Background="#D9CCFF" Click="DefiRapideButton_Click"/>
-                            <Button x:Name="ModeAventureButton" Content="🗺️ Mode Aventure" AutomationProperties.Name="Mode Aventure"
+                            <Button Content="{Binding TexteGenerer}"
+                                    Command="{Binding GenererCommande}">
+                                <Button.Style>
+                                    <!-- Valeurs de « Générer » ; pas d'attribut local, il gagnerait sur le déclencheur. -->
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Setter Property="Background" Value="#BDE7F6"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EstEnAventure}" Value="True">
+                                                <Setter Property="Background" Value="#CFF0D8"/>
+                                                <Setter Property="BorderBrush" Value="#79C98A"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Défi rapide"
+                                    Background="#D9CCFF" Command="{Binding DefiRapideCommande}"/>
+                            <Button Content="🗺️ Mode Aventure" AutomationProperties.Name="Mode Aventure"
                                     Background="#CFF0D8" BorderBrush="#79C98A"
-                                    Click="ModeAventureButton_Click"/>
-                            <Button x:Name="ReinitialiserButton" Content="Réinitialiser"
-                                    Background="#FFE0A6" Click="ReinitialiserButton_Click"/>
+                                    Command="{Binding ModeAventureCommande}"/>
+                            <Button Content="Réinitialiser"
+                                    Background="#FFE0A6" Command="{Binding ReinitialiserCommande}"/>
                         </WrapPanel>
 
                         <TextBlock Text="Mes réponses" Style="{StaticResource SectionTitle}" Margin="0,10,0,10"/>
 
                         <Label Content="Périmètre"/>
-                        <TextBox x:Name="PerimetreTextBox" AutomationProperties.Name="Périmètre"/>
+                        <TextBox x:Name="PerimetreTextBox" AutomationProperties.Name="Périmètre"
+                                     Text="{Binding Perimetre, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <Label Content="Surface"/>
-                        <TextBox x:Name="SurfaceTextBox" AutomationProperties.Name="Surface"/>
+                        <TextBox x:Name="SurfaceTextBox" AutomationProperties.Name="Surface"
+                                     Text="{Binding Surface, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <WrapPanel Margin="0,12,0,0">
                             <!-- Entrée dans un champ valide les réponses (IsDefault). -->
-                            <Button x:Name="ValiderButton" Content="Valider mes réponses" IsDefault="True"
+                            <Button Content="Valider mes réponses" IsDefault="True"
                                     Background="#BFE8C7" BorderBrush="#79C98A"
-                                    Click="ValiderButton_Click"/>
-                            <Button x:Name="FormuleButton" Content="💡 Formule" AutomationProperties.Name="Formule (indice)"
+                                    Command="{Binding ValiderCommande}"/>
+                            <Button Content="💡 Formule" AutomationProperties.Name="Formule (indice)"
                                     Background="#FFF1A8" BorderBrush="#E3BD45"
-                                    Click="FormuleButton_Click"/>
-                            <Button x:Name="QuitterButton" Content="Quitter"
+                                    Command="{Binding FormuleCommande}"/>
+                            <Button Content="Quitter"
                                     Background="#F4B8B8" BorderBrush="#E08A8A"
-                                    Click="QuitterButton_Click"/>
+                                    Command="{Binding QuitterCommande}"/>
                         </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -233,17 +276,17 @@
                                     MinHeight="390" ClipToBounds="True"
                                     SizeChanged="FormeCanvas_SizeChanged"/>
                         </Border>
-                        <TextBlock x:Name="DimensionsTextBlock" Grid.Row="2"
+                        <TextBlock Grid.Row="2" Text="{Binding DimensionsTexte}"
                                    FontSize="17" TextWrapping="Wrap"
                                    Margin="0,14,0,0"/>
                     </Grid>
                 </Border>
 
-                <Border x:Name="ResultatBorder" Grid.Row="1" Background="#FFF7D6"
-                        BorderBrush="#F3D36B" BorderThickness="2"
+                <Border x:Name="ResultatBorder" Grid.Row="1"
+                        Background="{Binding ResultatFond}" BorderBrush="{Binding ResultatBordure}" BorderThickness="2"
                         CornerRadius="18" Padding="18" Margin="0,18,0,0"
                         Effect="{StaticResource OmbreDouce}">
-                    <TextBlock x:Name="ResultatTextBlock"
+                    <TextBlock x:Name="ResultatTextBlock" Text="{Binding ResultatTexte}"
                                AutomationProperties.Name="Résultat"
                                AutomationProperties.LiveSetting="Polite"
                                FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -257,30 +300,86 @@
 
                         <UniformGrid Columns="2" Margin="0,0,0,10">
                             <Border Background="#FFF6CB" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="ScoreTextBlock" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding ScoreTexte}" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#EDE4FF" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="NiveauTextBlock" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding NiveauTexte}" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#FFE7D7" CornerRadius="14" Padding="10" Margin="0,0,8,8">
-                                <TextBlock x:Name="SerieTextBlock" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding SerieTexte}" FontSize="16" FontWeight="Bold"/>
                             </Border>
                             <Border Background="#E3F7E9" CornerRadius="14" Padding="10" Margin="0,0,0,8">
-                                <TextBlock x:Name="RecordTextBlock" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding RecordTexte}" FontSize="16" FontWeight="Bold"/>
                             </Border>
                         </UniformGrid>
 
-                        <TextBlock x:Name="XpTextBlock"
+                        <TextBlock Text="{Binding XpTexte}"
                                    Style="{StaticResource SmallInfo}" FontWeight="SemiBold"/>
-                        <ProgressBar x:Name="XpProgressBar" AutomationProperties.Name="XP vers le niveau suivant" Minimum="0" Maximum="100" Height="20"
+                        <ProgressBar AutomationProperties.Name="XP vers le niveau suivant" Minimum="0"
+                                     Maximum="{Binding XpMax, Mode=OneWay}" Value="{Binding XpValeur, Mode=OneWay}" Height="20"
                                      Margin="0,0,0,14" Foreground="#6FCF97"/>
 
                         <TextBlock Text="Mes badges" Style="{StaticResource SectionTitle}" Margin="0,4,0,10"/>
-                        <WrapPanel x:Name="BadgesWrapPanel" Margin="0,0,0,14"/>
+                        <ItemsControl ItemsSource="{Binding Badges}" Margin="0,0,0,14">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- La description n'était qu'une infobulle de souris. Le badge est un élément qu'on atteint
+                                         au clavier (l'infobulle s'ouvre aussi au focus) et qu'un lecteur d'écran lit en entier. -->
+                                    <Label Padding="0" Margin="0,0,8,8"
+                                           Focusable="True" IsTabStop="True"
+                                           ToolTip="{Binding Description}"
+                                           AutomationProperties.Name="{Binding NomAccessible}"
+                                           AutomationProperties.HelpText="{Binding Description}">
+                                        <Border Width="86" Height="88" CornerRadius="14" BorderThickness="2">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <!-- Valeurs du badge verrouillé ; pas d'attribut local, il gagnerait sur le déclencheur. -->
+                                                    <Setter Property="BorderBrush" Value="#C6CED6"/>
+                                                    <Setter Property="Background" Value="#EEF1F4"/>
+                                                    <Setter Property="Opacity" Value="0.68"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EstDebloque}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="#E4A72A"/>
+                                                            <Setter Property="Background" Value="#FFF2B8"/>
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <!-- Un lecteur d'écran lirait le nom de l'emoji : on lui donne plutôt l'état du badge. -->
+                                                <TextBlock Text="{Binding Icone}" FontSize="26"
+                                                           HorizontalAlignment="Center" TextAlignment="Center"
+                                                           AutomationProperties.Name="{Binding NomIcone}"/>
+                                                <TextBlock Text="{Binding Libelle}" FontSize="11"
+                                                           TextWrapping="Wrap" TextAlignment="Center"
+                                                           HorizontalAlignment="Center" Margin="4,4,4,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EstDebloque}" Value="True">
+                                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </Label>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <Button x:Name="ResetProgressionButton" Content="Réinitialiser la progression"
+                        <Button Content="Réinitialiser la progression"
                                 Background="#F7CACA" BorderBrush="#E08A8A"
-                                Click="ResetProgressionButton_Click"/>
+                                Command="{Binding ReinitialiserProgressionCommande}"/>
 
                         <Border Background="#F3FAFF" BorderBrush="#BFE5F3" BorderThickness="2"
                                 CornerRadius="18" Padding="14" Margin="0,12,0,0">
@@ -297,7 +396,7 @@
                                                Margin="0,0,0,6"/>
                                     <Border Background="#FFFFFF" BorderBrush="#D8EEF7"
                                             BorderThickness="1" CornerRadius="14" Padding="10">
-                                        <TextBlock x:Name="MascotteTextBlock"
+                                        <TextBlock Text="{Binding MascotteTexte}"
                                                    FontSize="16" TextWrapping="Wrap"/>
                                     </Border>
                                 </StackPanel>

@@ -61,7 +61,7 @@ La progression est enregistrée dans `%LOCALAPPDATA%\Geometrie\progression.json`
 dotnet test
 ```
 
-Les 152 tests xUnit couvrent le Core : formules, exercices générés au hasard, lecture des saisies, correction, séance d'exercices, score, XP, badges, Mode Aventure, règles du Snake, messages affichés, sauvegarde (fichier abîmé, verrouillé, trop grand, fichier temporaire laissé par une coupure) et journal des erreurs.
+Les tests xUnit couvrent le Core : formules, exercices générés au hasard, lecture des saisies, correction, séance d'exercices, score, XP, badges, Mode Aventure, ViewModels de la fenêtre principale et de la carte d'aventure (saisies, commandes, messages), règles du Snake, messages affichés, sauvegarde (fichier abîmé, verrouillé, trop grand, fichier temporaire laissé par une coupure) et journal des erreurs.
 
 Le Core ne dépend pas de Windows : ses tests tournent aussi sous Linux, et la CI le vérifie à chaque pull request et à chaque push sur `main`.
 
@@ -84,8 +84,9 @@ tests/
 | Élément du Core | Rôle |
 |---|---|
 | `FormeGeometrique` → `FormePolygone` (→ `FormeQuadrilatere` pour le carré et le rectangle) / `FormeRonde` → formes | Hiérarchie de classes abstraites : chaque forme calcule son périmètre et sa surface, se génère au hasard et valide ses dimensions |
-| `CatalogueFormes`, `CatalogueBadges`, `Aventure` | Noms, formules, icônes, badges et mondes définis au même endroit pour le Core. L'interface en recopie encore une partie : libellés et icônes des boutons de forme (`MainWindow.xaml`), nom du badge « Petit filou » et « 3 étoiles » dans quelques messages |
-| `ModeAventureViewModel`, `CommandeSimple` | ViewModel de la carte du Mode Aventure (premier écran en MVVM) et commande liée aux boutons |
+| `CatalogueFormes`, `CatalogueBadges`, `Aventure` | Noms, formules, icônes, badges et mondes définis au même endroit pour le Core. L'interface en recopie encore une partie : nom du badge « Petit filou » et « 3 étoiles » dans quelques messages |
+| `FenetrePrincipaleViewModel`, `ChoixFormeViewModel`, `BadgeViewModel` | ViewModel de la fenêtre principale (saisies, textes, commandes, séance) et ses éléments de liste ; `IServicesFenetrePrincipale` isole les boîtes de dialogue et les autres fenêtres |
+| `ModeAventureViewModel`, `CommandeSimple` | ViewModel de la carte du Mode Aventure et commande liée aux boutons |
 | `FiltreErreurs` | Réaction aux erreurs imprévues de l'interface : prévenir, fermer, ou rester silencieux si un message est déjà ouvert |
 | `SessionExercice` | Déroulement d'une séance : exercice en cours, défi rapide, Mode Aventure, indice, anti-triche |
 | `Progression` | Score, XP, niveaux, badges, étoiles ; `Normaliser()` répare une sauvegarde incohérente |
@@ -94,12 +95,12 @@ tests/
 | `JeuSnake` | Règles du mini-jeu secret : déplacement, collisions, pommes, score |
 | `MessagesJeu`, `MiseAEchelle`, `JournalErreurs` | Textes de résultat, échelle du dessin, journal des erreurs borné |
 
-L'interface ne contient plus de règle du jeu : tout ce qui décide d'un score, d'un badge, d'une étoile ou d'une partie de Snake est dans le Core et couvert par les tests. Le Mode Aventure est en MVVM (ViewModel dans le Core, testé) ; la fenêtre principale et le Snake restent en code-behind : le [dossier technique](DOSSIER_TECHNIQUE.md#interface--mvvm-commencé-le-reste-en-code-behind) explique pourquoi.
+L'interface ne contient plus de règle du jeu : tout ce qui décide d'un score, d'un badge, d'une étoile ou d'une partie de Snake est dans le Core et couvert par les tests. La fenêtre principale et le Mode Aventure sont en MVVM (ViewModels dans le Core, testés) ; seul le Snake reste en code-behind : le [dossier technique](DOSSIER_TECHNIQUE.md#interface--mvvm-sauf-le-snake) explique pourquoi.
 
 ## Limites connues
 
 - L'application ne tourne que sous Windows (WPF) ; seul le Core est multiplateforme.
-- Le code-behind des fenêtres n'a pas de test automatique : il se vérifie en lançant l'application.
+- Le XAML et le code-behind des fenêtres (dessin sur le `Canvas`, liaisons) n'ont pas de test automatique : ils se vérifient en lançant l'application.
 - Un seul profil d'élève par session Windows : deux enfants sur le même compte partagent la progression.
 - Le périmètre de l'ellipse est une approximation (formule de Ramanujan) : l'écart avec la valeur exacte atteint 0,03 pour l'ellipse la plus aplatie proposée (10 × 1). La correction compare à cette approximation, celle que donne l'indice.
 - Interface en français uniquement.
