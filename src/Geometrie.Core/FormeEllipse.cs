@@ -1,8 +1,8 @@
 namespace Geometrie.Core;
 
-public class ClasseEllipse : ClasseRond
+public class FormeEllipse : FormeRonde
 {
-    /// <summary>Petit rayon (le grand rayon est <see cref="ClasseCalcul.UneValeur"/>).</summary>
+    /// <summary>Petit rayon (le grand rayon est <see cref="FormeGeometrique.UneValeur"/>).</summary>
     public double PR { get; set; }
 
     public override TypeForme Type => TypeForme.Ellipse;

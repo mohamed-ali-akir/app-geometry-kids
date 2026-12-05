@@ -1,6 +1,6 @@
 namespace Geometrie.Core;
 
-public class ClasseCercle : ClasseRond
+public class FormeCercle : FormeRonde
 {
     public override TypeForme Type => TypeForme.Cercle;
 

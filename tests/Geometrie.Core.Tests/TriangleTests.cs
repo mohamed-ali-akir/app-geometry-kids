@@ -12,7 +12,7 @@ public class TriangleTests
 
         for (int essai = 0; essai < 1000; essai++)
         {
-            var triangle = new ClasseTriangle();
+            var triangle = new FormeTriangle();
             triangle.Init(hasard);
 
             Assert.True(triangle.EstCoherent());
@@ -29,7 +29,7 @@ public class TriangleTests
 
         for (int essai = 0; essai < 200; essai++)
         {
-            var triangle = new ClasseTriangle();
+            var triangle = new FormeTriangle();
             triangle.Init(hasard);
             signatures.Add(triangle.Signature());
         }
@@ -41,7 +41,7 @@ public class TriangleTests
     public void LaHauteurSeDeduitDesTroisCotes()
     {
         // Triangle 13-14-15 : la hauteur sur la base 14 vaut 12.
-        var triangle = new ClasseTriangle { UneValeur = 14, C1 = 13, C2 = 15 };
+        var triangle = new FormeTriangle { UneValeur = 14, C1 = 13, C2 = 15 };
 
         Assert.Equal(12, triangle.HauteurReelle(), 9);
         Assert.Equal(5, triangle.DecalageSommet(), 9);
@@ -53,7 +53,7 @@ public class TriangleTests
     [InlineData(double.NaN)]
     public void UneBaseNulleNeProduitPasDeDivisionParZero(double baseTriangle)
     {
-        var triangle = new ClasseTriangle { UneValeur = baseTriangle, C1 = 3, C2 = 4, Haut = 2 };
+        var triangle = new FormeTriangle { UneValeur = baseTriangle, C1 = 3, C2 = 4, Haut = 2 };
 
         Assert.Equal(0, triangle.HauteurReelle());
         Assert.Equal(0, triangle.DecalageSommet());
@@ -63,7 +63,7 @@ public class TriangleTests
     [Fact]
     public void DesCotesImpossiblesSontRefuses()
     {
-        var triangle = new ClasseTriangle { UneValeur = 10, C1 = 2, C2 = 3, Haut = 1 };
+        var triangle = new FormeTriangle { UneValeur = 10, C1 = 2, C2 = 3, Haut = 1 };
 
         Assert.False(triangle.EstCoherent());
         Assert.Equal("Les trois côtés ne peuvent pas former un triangle.", triangle.Valider());
@@ -73,7 +73,7 @@ public class TriangleTests
     public void UneHauteurQuiNeCorrespondPasAuxCotesEstRefusee()
     {
         // Avec les côtés 3-4-5, la hauteur sur la base 5 vaut 2,4 : une hauteur de 10 est impossible.
-        var triangle = new ClasseTriangle { UneValeur = 5, C1 = 3, C2 = 4, Haut = 10 };
+        var triangle = new FormeTriangle { UneValeur = 5, C1 = 3, C2 = 4, Haut = 10 };
 
         string? erreur = triangle.Valider();
 
@@ -85,7 +85,7 @@ public class TriangleTests
     public void UnTrianglePresquePlatNeDemandePasUneHauteurDe0()
     {
         // Base 2, côtés 1 et 1,00001 : la vraie hauteur vaut environ 0,004, arrondie à « 0 ».
-        var triangle = new ClasseTriangle { UneValeur = 2, C1 = 1, C2 = 1.00001, Haut = 1 };
+        var triangle = new FormeTriangle { UneValeur = 2, C1 = 1, C2 = 1.00001, Haut = 1 };
 
         Assert.True(triangle.EstCoherent());
         Assert.Equal("Avec ces trois côtés, le triangle est presque plat : choisis des côtés moins allongés.", triangle.Valider());
@@ -95,8 +95,8 @@ public class TriangleTests
     public void UneHauteurArrondieEstAcceptee()
     {
         // Triangle équilatéral de côté 5 : hauteur ≈ 4,33.
-        Assert.Null(new ClasseTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.33 }.Valider());
-        Assert.Null(new ClasseTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.3 }.Valider());
+        Assert.Null(new FormeTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.33 }.Valider());
+        Assert.Null(new FormeTriangle { UneValeur = 5, C1 = 5, C2 = 5, Haut = 4.3 }.Valider());
     }
 
     [Fact]
@@ -108,11 +108,11 @@ public class TriangleTests
         for (int milliemes = 10; milliemes <= 3000; milliemes++)
         {
             double cote = milliemes / 1000.0;
-            VerifierHauteurProposee(new ClasseTriangle { UneValeur = cote, C1 = cote, C2 = cote, Haut = 1000 });
-            VerifierHauteurProposee(new ClasseTriangle { UneValeur = 0.1, C1 = cote, C2 = cote, Haut = 1000 });
+            VerifierHauteurProposee(new FormeTriangle { UneValeur = cote, C1 = cote, C2 = cote, Haut = 1000 });
+            VerifierHauteurProposee(new FormeTriangle { UneValeur = 0.1, C1 = cote, C2 = cote, Haut = 1000 });
         }
 
-        static void VerifierHauteurProposee(ClasseTriangle triangle)
+        static void VerifierHauteurProposee(FormeTriangle triangle)
         {
             string proposee = MessagesJeu.Nombre(triangle.HauteurReelle(), CultureInfo.InvariantCulture);
 

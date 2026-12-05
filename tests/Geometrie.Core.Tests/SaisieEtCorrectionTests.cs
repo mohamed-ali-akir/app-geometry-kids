@@ -39,7 +39,7 @@ public class SaisieEtCorrectionTests
     [Fact]
     public void UneReponseArrondieAuCentiemeEstJuste()
     {
-        double attendu = new ClasseCercle { UneValeur = 3 }.Surface(); // 28,2743…
+        double attendu = new FormeCercle { UneValeur = 3 }.Surface(); // 28,2743…
 
         Assert.True(Correcteur.EstCorrect(28.27, attendu, utilisePi: true));
         Assert.False(Correcteur.EstCorrect(28.2, attendu, utilisePi: true));
@@ -51,7 +51,7 @@ public class SaisieEtCorrectionTests
     [InlineData(10, 314)]   // 3,14 × 10²
     public void UneReponseCalculeeAvecPiEgalTroisQuatorzeEstJuste(double rayon, double reponse)
     {
-        var cercle = new ClasseCercle { UneValeur = rayon };
+        var cercle = new FormeCercle { UneValeur = rayon };
 
         Assert.True(Correcteur.EstCorrect(reponse, cercle.Surface(), cercle.UtilisePi));
     }

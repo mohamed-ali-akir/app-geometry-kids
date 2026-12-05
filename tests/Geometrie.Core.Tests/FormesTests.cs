@@ -9,7 +9,7 @@ public class FormesTests
     [Fact]
     public void Carre()
     {
-        var carre = new ClasseCarre { UneValeur = 5 };
+        var carre = new FormeCarre { UneValeur = 5 };
 
         Assert.Equal(20, carre.Perimetre(), Precision);
         Assert.Equal(25, carre.Surface(), Precision);
@@ -18,7 +18,7 @@ public class FormesTests
     [Fact]
     public void Rectangle()
     {
-        var rectangle = new ClasseRectangle { UneValeur = 5, Largeur = 4 };
+        var rectangle = new FormeRectangle { UneValeur = 5, Largeur = 4 };
 
         Assert.Equal(18, rectangle.Perimetre(), Precision);
         Assert.Equal(20, rectangle.Surface(), Precision);
@@ -27,7 +27,7 @@ public class FormesTests
     [Fact]
     public void Cercle()
     {
-        var cercle = new ClasseCercle { UneValeur = 3 };
+        var cercle = new FormeCercle { UneValeur = 3 };
 
         Assert.Equal(2 * Math.PI * 3, cercle.Perimetre(), Precision);
         Assert.Equal(Math.PI * 9, cercle.Surface(), Precision);
@@ -36,7 +36,7 @@ public class FormesTests
     [Fact]
     public void Triangle()
     {
-        var triangle = new ClasseTriangle { UneValeur = 5, C1 = 3, C2 = 4, Haut = 2.4 };
+        var triangle = new FormeTriangle { UneValeur = 5, C1 = 3, C2 = 4, Haut = 2.4 };
 
         Assert.Equal(12, triangle.Perimetre(), Precision);
         Assert.Equal(6, triangle.Surface(), Precision);
@@ -45,7 +45,7 @@ public class FormesTests
     [Fact]
     public void Ellipse()
     {
-        var ellipse = new ClasseEllipse { UneValeur = 5, PR = 3 };
+        var ellipse = new FormeEllipse { UneValeur = 5, PR = 3 };
 
         Assert.Equal(Math.PI * 15, ellipse.Surface(), Precision);
     }
@@ -53,7 +53,7 @@ public class FormesTests
     [Fact]
     public void LePerimetreDUneEllipseAplatieSuitLaFormuleDeRamanujan()
     {
-        var ellipse = new ClasseEllipse { UneValeur = 5, PR = 3 };
+        var ellipse = new FormeEllipse { UneValeur = 5, PR = 3 };
 
         // π × (3 × (5 + 3) − √((3 × 5 + 3) × (5 + 3 × 3))) = π × (24 − √252) ≈ 25,527
         Assert.Equal(Math.PI * (24 - Math.Sqrt(252)), ellipse.Perimetre(), Precision);
@@ -75,21 +75,21 @@ public class FormesTests
     [Fact]
     public void LePerimetreDUneEllipseAuxRayonsEgauxEstCeluiDuCercle()
     {
-        var ellipse = new ClasseEllipse { UneValeur = 4, PR = 4 };
+        var ellipse = new FormeEllipse { UneValeur = 4, PR = 4 };
 
-        Assert.Equal(new ClasseCercle { UneValeur = 4 }.Perimetre(), ellipse.Perimetre(), Precision);
+        Assert.Equal(new FormeCercle { UneValeur = 4 }.Perimetre(), ellipse.Perimetre(), Precision);
     }
 
     [Fact]
     public void LesFormesSontPolymorphes()
     {
-        ClasseCalcul[] formes =
+        FormeGeometrique[] formes =
         [
-            new ClasseCarre { UneValeur = 2 },
-            new ClasseRectangle { UneValeur = 2, Largeur = 3 },
-            new ClasseCercle { UneValeur = 1 },
-            new ClasseTriangle { UneValeur = 6, C1 = 5, C2 = 5, Haut = 4 },
-            new ClasseEllipse { UneValeur = 2, PR = 1 },
+            new FormeCarre { UneValeur = 2 },
+            new FormeRectangle { UneValeur = 2, Largeur = 3 },
+            new FormeCercle { UneValeur = 1 },
+            new FormeTriangle { UneValeur = 6, C1 = 5, C2 = 5, Haut = 4 },
+            new FormeEllipse { UneValeur = 2, PR = 1 },
         ];
 
         Assert.Equal([8, 10, 2 * Math.PI, 16], formes.Take(4).Select(forme => forme.Perimetre()));
@@ -102,9 +102,9 @@ public class FormesTests
     [Fact]
     public void LaSignatureDependDeLaFormeEtDesDimensions()
     {
-        Assert.Equal(new ClasseCarre { UneValeur = 3 }.Signature(), new ClasseCarre { UneValeur = 3 }.Signature());
-        Assert.NotEqual(new ClasseCarre { UneValeur = 3 }.Signature(), new ClasseCarre { UneValeur = 4 }.Signature());
-        Assert.NotEqual(new ClasseCarre { UneValeur = 3 }.Signature(), new ClasseCercle { UneValeur = 3 }.Signature());
+        Assert.Equal(new FormeCarre { UneValeur = 3 }.Signature(), new FormeCarre { UneValeur = 3 }.Signature());
+        Assert.NotEqual(new FormeCarre { UneValeur = 3 }.Signature(), new FormeCarre { UneValeur = 4 }.Signature());
+        Assert.NotEqual(new FormeCarre { UneValeur = 3 }.Signature(), new FormeCercle { UneValeur = 3 }.Signature());
     }
 
     [Theory]
@@ -112,17 +112,17 @@ public class FormesTests
     [InlineData(-1)]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
-    [InlineData(ClasseCalcul.DimensionMax + 1)]
+    [InlineData(FormeGeometrique.DimensionMax + 1)]
     public void UneDimensionImpossibleEstRefusee(double valeur)
     {
-        Assert.NotNull(new ClasseCarre { UneValeur = valeur }.Valider());
+        Assert.NotNull(new FormeCarre { UneValeur = valeur }.Valider());
     }
 
     [Fact]
     public void LePetitRayonNePeutPasDepasserLeGrandRayon()
     {
-        Assert.NotNull(new ClasseEllipse { UneValeur = 2, PR = 5 }.Valider());
-        Assert.Null(new ClasseEllipse { UneValeur = 5, PR = 2 }.Valider());
+        Assert.NotNull(new FormeEllipse { UneValeur = 2, PR = 5 }.Valider());
+        Assert.Null(new FormeEllipse { UneValeur = 5, PR = 2 }.Valider());
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class FormesTests
 
         for (int essai = 0; essai < 500; essai++)
         {
-            var rectangle = (ClasseRectangle)CatalogueFormes.CreerAleatoire(TypeForme.Rectangle, hasard);
+            var rectangle = (FormeRectangle)CatalogueFormes.CreerAleatoire(TypeForme.Rectangle, hasard);
 
             Assert.InRange(rectangle.Largeur, 1, rectangle.UneValeur - 1);
             Assert.InRange(rectangle.UneValeur, 2, 10);
@@ -151,7 +151,7 @@ public class FormesTests
 
         for (int essai = 0; essai < 500; essai++)
         {
-            ClasseCalcul forme = CatalogueFormes.CreerAleatoire(type, hasard);
+            FormeGeometrique forme = CatalogueFormes.CreerAleatoire(type, hasard);
 
             Assert.Equal(type, forme.Type);
             Assert.Null(forme.Valider());

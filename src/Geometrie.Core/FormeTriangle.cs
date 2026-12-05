@@ -1,10 +1,10 @@
 namespace Geometrie.Core;
 
 /// <summary>
-/// Triangle décrit par sa base (<see cref="ClasseCalcul.UneValeur"/>), ses deux autres côtés
+/// Triangle décrit par sa base (<see cref="FormeGeometrique.UneValeur"/>), ses deux autres côtés
 /// (<see cref="C1"/> à gauche, <see cref="C2"/> à droite) et sa hauteur relative à la base (<see cref="Haut"/>).
 /// </summary>
-public class ClasseTriangle : ClasseAvecAngle
+public class FormeTriangle : FormePolygone
 {
     /// <summary>Écart relatif accepté entre la hauteur saisie et la vraie hauteur (pour les valeurs arrondies).</summary>
     public const double ToleranceHauteur = 0.02;

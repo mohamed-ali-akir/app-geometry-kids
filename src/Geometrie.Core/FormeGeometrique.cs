@@ -6,7 +6,7 @@ namespace Geometrie.Core;
 /// Base commune de toutes les formes : chaque forme sait calculer son périmètre et sa surface,
 /// se générer au hasard et vérifier que ses dimensions sont possibles.
 /// </summary>
-public abstract class ClasseCalcul
+public abstract class FormeGeometrique
 {
     /// <summary>Plus grande dimension acceptée : au-delà, le dessin et les nombres n'ont plus de sens pour un enfant.</summary>
     public const double DimensionMax = 1000;

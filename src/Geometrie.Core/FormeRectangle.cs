@@ -1,6 +1,6 @@
 namespace Geometrie.Core;
 
-public class ClasseRectangle : Classe4Angles
+public class FormeRectangle : FormeQuadrilatere
 {
     public double Largeur { get; set; }
 
