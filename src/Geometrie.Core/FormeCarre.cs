@@ -1,6 +1,6 @@
 namespace Geometrie.Core;
 
-public class ClasseCarre : Classe4Angles
+public class FormeCarre : FormeQuadrilatere
 {
     public override TypeForme Type => TypeForme.Carre;
 

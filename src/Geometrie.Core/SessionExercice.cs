@@ -50,7 +50,7 @@ public sealed class SessionExercice
     public TypeForme? FormeChoisie { get; private set; }
 
     /// <summary>Exercice proposé par l'application (null si l'enfant n'en a pas encore généré).</summary>
-    public ClasseCalcul? ExerciceEnCours { get; private set; }
+    public FormeGeometrique? ExerciceEnCours { get; private set; }
 
     public ModeExercice Mode { get; private set; } = ModeExercice.Libre;
 
@@ -94,7 +94,7 @@ public sealed class SessionExercice
     }
 
     /// <summary>Nouvel exercice sur la forme choisie (ou le suivant du monde en cours, en Mode Aventure).</summary>
-    public ClasseCalcul? Generer()
+    public FormeGeometrique? Generer()
     {
         if (NiveauAventure is int niveau)
         {
@@ -110,7 +110,7 @@ public sealed class SessionExercice
         return NouvelExercice(forme);
     }
 
-    public ClasseCalcul LancerDefiRapide()
+    public FormeGeometrique LancerDefiRapide()
     {
         TypeForme forme = CatalogueFormes.Hasard(hasard);
         FormeChoisie = forme;
@@ -120,7 +120,7 @@ public sealed class SessionExercice
     }
 
     /// <summary>Exercice du monde demandé, ou null si ce monde est encore verrouillé.</summary>
-    public ClasseCalcul? LancerAventure(int niveau)
+    public FormeGeometrique? LancerAventure(int niveau)
     {
         if (!Progression.NiveauAventureDebloque(niveau))
         {
@@ -140,7 +140,7 @@ public sealed class SessionExercice
     /// Corrige les réponses de l'enfant pour la forme qu'il a sous les yeux. Les bonus du défi rapide et les
     /// étoiles de l'aventure ne comptent que si les dimensions proposées n'ont pas été changées.
     /// </summary>
-    public ResultatValidation Valider(ClasseCalcul forme, double perimetre, double surface)
+    public ResultatValidation Valider(FormeGeometrique forme, double perimetre, double surface)
     {
         ArgumentNullException.ThrowIfNull(forme);
 
@@ -193,7 +193,7 @@ public sealed class SessionExercice
             dimensionsModifiees);
     }
 
-    private ClasseCalcul NouvelExercice(TypeForme forme)
+    private FormeGeometrique NouvelExercice(TypeForme forme)
     {
         ExerciceEnCours = CatalogueFormes.CreerAleatoire(forme, hasard);
         FormuleUtilisee = false;

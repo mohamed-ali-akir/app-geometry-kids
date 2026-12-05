@@ -51,9 +51,75 @@
                    Margin="0,8,0,18"/>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-            <WrapPanel x:Name="MondesWrapPanel"
-                       HorizontalAlignment="Center"
-                       ItemWidth="220"/>
+            <ItemsControl ItemsSource="{Binding Mondes}"
+                          HorizontalAlignment="Center"
+                          IsTabStop="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemWidth="220"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Hauteur minimale et non fixe : un nom de monde sur deux lignes poussait le bouton
+                             Jouer hors de la carte. Les cartes d'une même ligne gardent la même hauteur (WrapPanel). -->
+                        <Border Width="206" MinHeight="214" Margin="7"
+                                CornerRadius="18" BorderThickness="2" Padding="14"
+                                Effect="{StaticResource OmbreDouce}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <!-- Valeurs du monde verrouillé ; pas d'attribut local, il gagnerait sur le déclencheur. -->
+                                    <Setter Property="BorderBrush" Value="#C6CED6"/>
+                                    <Setter Property="Background" Value="#EEF1F4"/>
+                                    <Setter Property="Opacity" Value="0.68"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EstDebloque}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#8BCB9A"/>
+                                            <Setter Property="Background" Value="#FFFFFF"/>
+                                            <Setter Property="Opacity" Value="1"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel HorizontalAlignment="Stretch">
+                                <TextBlock Text="{Binding Icone}" FontSize="34"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <TextBlock Text="{Binding Nom}" FontSize="18" FontWeight="Bold"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Margin="0,5,0,2"/>
+                                <!-- Or foncé (#8A6500, contraste de 5,3 sur le blanc des cartes, 4,5 exigés) :
+                                     le doré clair n'avait qu'un contraste de 2,2. -->
+                                <TextBlock Text="{Binding Etoiles}" FontSize="20" Foreground="#8A6500"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <TextBlock Text="{Binding Progression}" FontSize="13"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Margin="0,4,0,0"/>
+                                <!-- Le nom accessible est propre à chaque monde : sans lui, un lecteur d'écran
+                                     annoncerait cinq boutons « Jouer » identiques. -->
+                                <Button Content="{Binding TexteBouton}"
+                                        Command="{Binding ChoisirCommande}"
+                                        AutomationProperties.Name="{Binding NomAccessible}"
+                                        Width="118" HorizontalAlignment="Center"
+                                        Margin="0,12,0,0">
+                                    <Button.Style>
+                                        <!-- Repart du style de bouton de la fenêtre (taille, marges, bordure). -->
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="#DDE2E7"/>
+                                            <Setter Property="BorderBrush" Value="#B7C0C9"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EstDebloque}" Value="True">
+                                                    <Setter Property="Background" Value="#BFE8C7"/>
+                                                    <Setter Property="BorderBrush" Value="#79C98A"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </ScrollViewer>
 
         <Button Grid.Row="3"

@@ -83,8 +83,10 @@ tests/
 
 | Élément du Core | Rôle |
 |---|---|
-| `ClasseCalcul` → `ClasseAvecAngle` (→ `Classe4Angles` pour le carré et le rectangle) / `ClasseRond` → formes | Hiérarchie de classes abstraites : chaque forme calcule son périmètre et sa surface, se génère au hasard et valide ses dimensions |
+| `FormeGeometrique` → `FormePolygone` (→ `FormeQuadrilatere` pour le carré et le rectangle) / `FormeRonde` → formes | Hiérarchie de classes abstraites : chaque forme calcule son périmètre et sa surface, se génère au hasard et valide ses dimensions |
 | `CatalogueFormes`, `CatalogueBadges`, `Aventure` | Noms, formules, icônes, badges et mondes définis au même endroit pour le Core. L'interface en recopie encore une partie : libellés et icônes des boutons de forme (`MainWindow.xaml`), nom du badge « Petit filou » et « 3 étoiles » dans quelques messages |
+| `ModeAventureViewModel`, `CommandeSimple` | ViewModel de la carte du Mode Aventure (premier écran en MVVM) et commande liée aux boutons |
+| `FiltreErreurs` | Réaction aux erreurs imprévues de l'interface : prévenir, fermer, ou rester silencieux si un message est déjà ouvert |
 | `SessionExercice` | Déroulement d'une séance : exercice en cours, défi rapide, Mode Aventure, indice, anti-triche |
 | `Progression` | Score, XP, niveaux, badges, étoiles ; `Normaliser()` répare une sauvegarde incohérente |
 | `DepotProgression` | Lecture et écriture sûres de la sauvegarde |
@@ -92,7 +94,7 @@ tests/
 | `JeuSnake` | Règles du mini-jeu secret : déplacement, collisions, pommes, score |
 | `MessagesJeu`, `MiseAEchelle`, `JournalErreurs` | Textes de résultat, échelle du dessin, journal des erreurs borné |
 
-L'interface ne contient plus de règle du jeu : tout ce qui décide d'un score, d'un badge, d'une étoile ou d'une partie de Snake est dans le Core et couvert par les tests. Les fenêtres sont écrites en code-behind et non en MVVM : le [dossier technique](DOSSIER_TECHNIQUE.md#interface--code-behind-plutôt-que-mvvm) explique ce choix.
+L'interface ne contient plus de règle du jeu : tout ce qui décide d'un score, d'un badge, d'une étoile ou d'une partie de Snake est dans le Core et couvert par les tests. Le Mode Aventure est en MVVM (ViewModel dans le Core, testé) ; la fenêtre principale et le Snake restent en code-behind : le [dossier technique](DOSSIER_TECHNIQUE.md#interface--mvvm-commencé-le-reste-en-code-behind) explique pourquoi.
 
 ## Limites connues
 

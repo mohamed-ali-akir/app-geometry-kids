@@ -33,7 +33,7 @@ namespace Geometrie
 
         private readonly DepotProgression depot;
         private readonly SessionExercice session;
-        private ClasseCalcul? formeDessinee;
+        private FormeGeometrique? formeDessinee;
 
         /// <summary>Plus grand côté possible du dessin dans la largeur actuelle du Canvas (voir <see cref="DessinerForme"/>).</summary>
         private double placeDessin = MiseAEchelle.TailleDessinMax;
@@ -84,7 +84,7 @@ namespace Geometrie
         {
             // La séance choisit seule l'exercice suivant (monde en cours ou forme choisie) ;
             // la fenêtre ne fait qu'adapter le message.
-            ClasseCalcul? suivant = session.Generer();
+            FormeGeometrique? suivant = session.Generer();
 
             if (session.NiveauAventure is int niveau)
             {
@@ -92,7 +92,7 @@ namespace Geometrie
                 return;
             }
 
-            if (suivant is not ClasseCalcul exercice)
+            if (suivant is not FormeGeometrique exercice)
             {
                 AfficherResultat("Choisis d'abord une forme.", Couleurs.Erreur);
                 return;
@@ -106,7 +106,7 @@ namespace Geometrie
 
         private void DefiRapideButton_Click(object sender, RoutedEventArgs e)
         {
-            ClasseCalcul exercice = session.LancerDefiRapide();
+            FormeGeometrique exercice = session.LancerDefiRapide();
             AfficherFormeChoisie();
             MettreAJourMascotte(exercice.Type);
             AfficherExercice(exercice, $"Défi rapide lancé ! Si tout est juste, tu gagnes {Progression.BonusDefiRapide} points bonus.");
@@ -114,7 +114,7 @@ namespace Geometrie
 
         private void ValiderButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!ConstruireFormeDepuisSaisie(out ClasseCalcul? forme)
+            if (!ConstruireFormeDepuisSaisie(out FormeGeometrique? forme)
                 || !LireReponse(PerimetreTextBox, "le périmètre", out double perimetre)
                 || !LireReponse(SurfaceTextBox, "la surface", out double surface))
             {
@@ -283,7 +283,7 @@ namespace Geometrie
         }
 
         /// <summary>Affiche l'exercice d'un monde de l'aventure, ou explique que ce monde est encore verrouillé (exercice null).</summary>
-        private void AfficherExerciceAventure(int niveau, ClasseCalcul? exercice)
+        private void AfficherExerciceAventure(int niveau, FormeGeometrique? exercice)
         {
             if (exercice is null)
             {
@@ -303,7 +303,7 @@ namespace Geometrie
         /// Affiche un exercice proposé. Le bouton Générer / Suivant n'est pas mis à jour ici : les appels qui
         /// changent de mode (défi rapide, aventure) passent juste avant par <see cref="AfficherFormeChoisie"/>.
         /// </summary>
-        private void AfficherExercice(ClasseCalcul exercice, string message)
+        private void AfficherExercice(FormeGeometrique exercice, string message)
         {
             RemplirDimensions(exercice);
             DessinerForme(exercice);
@@ -375,34 +375,34 @@ namespace Geometrie
             static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private void RemplirDimensions(ClasseCalcul forme)
+        private void RemplirDimensions(FormeGeometrique forme)
         {
             switch (forme)
             {
-                case ClasseCarre carre:
+                case FormeCarre carre:
                     CoteTextBox.Text = FormatNombre(carre.UneValeur);
                     break;
-                case ClasseRectangle rectangle:
+                case FormeRectangle rectangle:
                     LongueurTextBox.Text = FormatNombre(rectangle.UneValeur);
                     LargeurTextBox.Text = FormatNombre(rectangle.Largeur);
                     break;
-                case ClasseCercle cercle:
+                case FormeCercle cercle:
                     RayonTextBox.Text = FormatNombre(cercle.UneValeur);
                     break;
-                case ClasseTriangle triangle:
+                case FormeTriangle triangle:
                     BaseTextBox.Text = FormatNombre(triangle.UneValeur);
                     C1TextBox.Text = FormatNombre(triangle.C1);
                     C2TextBox.Text = FormatNombre(triangle.C2);
                     HauteurTextBox.Text = FormatNombre(triangle.Haut);
                     break;
-                case ClasseEllipse ellipse:
+                case FormeEllipse ellipse:
                     GrandRayonTextBox.Text = FormatNombre(ellipse.UneValeur);
                     PetitRayonTextBox.Text = FormatNombre(ellipse.PR);
                     break;
             }
         }
 
-        private bool ConstruireFormeDepuisSaisie([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ClasseCalcul? forme)
+        private bool ConstruireFormeDepuisSaisie([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out FormeGeometrique? forme)
         {
             forme = null;
 
@@ -411,7 +411,7 @@ namespace Geometrie
                 case TypeForme.Carre:
                     if (LireDimension(CoteTextBox, "le côté", out double cote))
                     {
-                        forme = new ClasseCarre { UneValeur = cote };
+                        forme = new FormeCarre { UneValeur = cote };
                     }
 
                     break;
@@ -420,7 +420,7 @@ namespace Geometrie
                     if (LireDimension(LongueurTextBox, "la longueur", out double longueur)
                         && LireDimension(LargeurTextBox, "la largeur", out double largeur))
                     {
-                        forme = new ClasseRectangle { UneValeur = longueur, Largeur = largeur };
+                        forme = new FormeRectangle { UneValeur = longueur, Largeur = largeur };
                     }
 
                     break;
@@ -428,7 +428,7 @@ namespace Geometrie
                 case TypeForme.Cercle:
                     if (LireDimension(RayonTextBox, "le rayon", out double rayon))
                     {
-                        forme = new ClasseCercle { UneValeur = rayon };
+                        forme = new FormeCercle { UneValeur = rayon };
                     }
 
                     break;
@@ -439,7 +439,7 @@ namespace Geometrie
                         && LireDimension(C2TextBox, "le côté 2", out double c2)
                         && LireDimension(HauteurTextBox, "la hauteur", out double hauteur))
                     {
-                        forme = new ClasseTriangle { UneValeur = baseTriangle, C1 = c1, C2 = c2, Haut = hauteur };
+                        forme = new FormeTriangle { UneValeur = baseTriangle, C1 = c1, C2 = c2, Haut = hauteur };
                     }
 
                     break;
@@ -448,7 +448,7 @@ namespace Geometrie
                     if (LireDimension(GrandRayonTextBox, "le grand rayon", out double grandRayon)
                         && LireDimension(PetitRayonTextBox, "le petit rayon", out double petitRayon))
                     {
-                        forme = new ClasseEllipse { UneValeur = grandRayon, PR = petitRayon };
+                        forme = new FormeEllipse { UneValeur = grandRayon, PR = petitRayon };
                     }
 
                     break;
@@ -475,8 +475,8 @@ namespace Geometrie
 
         private bool LireDimension(TextBox zone, string nom, out double valeur)
         {
-            string maximum = FormatNombre(ClasseCalcul.DimensionMax);
-            return LireNombre(zone, ClasseCalcul.DimensionMax, $"Entre un nombre positif pour {nom} (au plus {maximum}).", out valeur);
+            string maximum = FormatNombre(FormeGeometrique.DimensionMax);
+            return LireNombre(zone, FormeGeometrique.DimensionMax, $"Entre un nombre positif pour {nom} (au plus {maximum}).", out valeur);
         }
 
         private bool LireReponse(TextBox zone, string nom, out double valeur)
@@ -496,7 +496,7 @@ namespace Geometrie
             return false;
         }
 
-        private void DessinerForme(ClasseCalcul forme)
+        private void DessinerForme(FormeGeometrique forme)
         {
             formeDessinee = forme;
             FormeCanvas.Children.Clear();
@@ -512,19 +512,19 @@ namespace Geometrie
 
             (double hauteurDessin, string etiquette) = forme switch
             {
-                ClasseCarre carre => (
+                FormeCarre carre => (
                     DessinerRectangleVisuel(carre.UneValeur, carre.UneValeur, centreX, centreY, "#72C6E8"),
                     $"côté = {FormatNombre(carre.UneValeur)}"),
-                ClasseRectangle rectangle => (
+                FormeRectangle rectangle => (
                     DessinerRectangleVisuel(rectangle.UneValeur, rectangle.Largeur, centreX, centreY, "#9DD8A8"),
                     $"L = {FormatNombre(rectangle.UneValeur)}   l = {FormatNombre(rectangle.Largeur)}"),
-                ClasseCercle cercle => (
+                FormeCercle cercle => (
                     DessinerEllipseVisuel(cercle.UneValeur, cercle.UneValeur, centreX, centreY, "#F5C05F"),
                     $"rayon = {FormatNombre(cercle.UneValeur)}"),
-                ClasseTriangle triangle => (
+                FormeTriangle triangle => (
                     DessinerTriangleVisuel(triangle, centreX, centreY),
                     $"base = {FormatNombre(triangle.UneValeur)}   h = {FormatNombre(triangle.Haut)}"),
-                ClasseEllipse ellipse => (
+                FormeEllipse ellipse => (
                     DessinerEllipseVisuel(ellipse.UneValeur, ellipse.PR, centreX, centreY, "#D6B4F0"),
                     $"R = {FormatNombre(ellipse.UneValeur)}   r = {FormatNombre(ellipse.PR)}"),
                 _ => (0, string.Empty)
@@ -586,7 +586,7 @@ namespace Geometrie
         /// Dessine le vrai triangle : le sommet est placé d'après les longueurs des côtés.
         /// Renvoie sa hauteur à l'écran.
         /// </summary>
-        private double DessinerTriangleVisuel(ClasseTriangle triangle, double centreX, double centreY)
+        private double DessinerTriangleVisuel(FormeTriangle triangle, double centreX, double centreY)
         {
             double decalage = triangle.DecalageSommet();
             double gauche = Math.Min(0, decalage);
@@ -634,15 +634,15 @@ namespace Geometrie
             Canvas.SetTop(textBlock, Math.Clamp(haut, MargeBord, Math.Max(MargeBord, hauteurCanvas - hauteur - MargeBord)));
         }
 
-        private void AfficherDimensions(ClasseCalcul forme)
+        private void AfficherDimensions(FormeGeometrique forme)
         {
             DimensionsTextBlock.Text = forme switch
             {
-                ClasseCarre carre => $"Carré : côté {FormatNombre(carre.UneValeur)}",
-                ClasseRectangle rectangle => $"Rectangle : longueur {FormatNombre(rectangle.UneValeur)}, largeur {FormatNombre(rectangle.Largeur)}",
-                ClasseCercle cercle => $"Cercle : rayon {FormatNombre(cercle.UneValeur)}",
-                ClasseTriangle triangle => $"Triangle : base {FormatNombre(triangle.UneValeur)}, côté 1 {FormatNombre(triangle.C1)}, côté 2 {FormatNombre(triangle.C2)}, hauteur {FormatNombre(triangle.Haut)}",
-                ClasseEllipse ellipse => $"Ellipse : grand rayon {FormatNombre(ellipse.UneValeur)}, petit rayon {FormatNombre(ellipse.PR)}. Son périmètre est une approximation.",
+                FormeCarre carre => $"Carré : côté {FormatNombre(carre.UneValeur)}",
+                FormeRectangle rectangle => $"Rectangle : longueur {FormatNombre(rectangle.UneValeur)}, largeur {FormatNombre(rectangle.Largeur)}",
+                FormeCercle cercle => $"Cercle : rayon {FormatNombre(cercle.UneValeur)}",
+                FormeTriangle triangle => $"Triangle : base {FormatNombre(triangle.UneValeur)}, côté 1 {FormatNombre(triangle.C1)}, côté 2 {FormatNombre(triangle.C2)}, hauteur {FormatNombre(triangle.Haut)}",
+                FormeEllipse ellipse => $"Ellipse : grand rayon {FormatNombre(ellipse.UneValeur)}, petit rayon {FormatNombre(ellipse.PR)}. Son périmètre est une approximation.",
                 _ => string.Empty
             };
         }

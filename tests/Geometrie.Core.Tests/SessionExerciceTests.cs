@@ -7,7 +7,7 @@ public class SessionExerciceTests
     private static SessionExercice NouvelleSession(Progression? progression = null) =>
         new(progression ?? new Progression(), new Random(2024));
 
-    private static ResultatValidation RepondreJuste(SessionExercice session, ClasseCalcul forme) =>
+    private static ResultatValidation RepondreJuste(SessionExercice session, FormeGeometrique forme) =>
         session.Valider(forme, forme.Perimetre(), forme.Surface());
 
     [Fact]
@@ -21,7 +21,7 @@ public class SessionExerciceTests
     {
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Carre);
-        ClasseCalcul exercice = session.Generer()!;
+        FormeGeometrique exercice = session.Generer()!;
 
         ResultatValidation premiere = RepondreJuste(session, exercice);
         ResultatValidation deuxieme = RepondreJuste(session, exercice);
@@ -37,8 +37,8 @@ public class SessionExerciceTests
     {
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Carre);
-        var a = new ClasseCarre { UneValeur = 3 };
-        var b = new ClasseCarre { UneValeur = 4 };
+        var a = new FormeCarre { UneValeur = 3 };
+        var b = new FormeCarre { UneValeur = 4 };
 
         // A, B, A, B : seules les deux premières validations comptent.
         ResultatValidation[] resultats = [RepondreJuste(session, a), RepondreJuste(session, b), RepondreJuste(session, a), RepondreJuste(session, b)];
@@ -53,7 +53,7 @@ public class SessionExerciceTests
     {
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Carre);
-        var carre = new ClasseCarre { UneValeur = 3 };
+        var carre = new FormeCarre { UneValeur = 3 };
         RepondreJuste(session, carre);
 
         session.ChoisirForme(TypeForme.Cercle);
@@ -68,14 +68,14 @@ public class SessionExerciceTests
     {
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Carre);
-        ClasseCalcul exercice = session.Generer()!;
+        FormeGeometrique exercice = session.Generer()!;
         RepondreJuste(session, exercice);
 
         // L'enfant retape les mêmes dimensions : déjà compté.
         Assert.True(RepondreJuste(session, exercice).DejaCompte);
 
         // Le hasard peut redonner ces dimensions : l'exercice proposé compte alors de nouveau.
-        ClasseCalcul suivant;
+        FormeGeometrique suivant;
         do
         {
             suivant = session.Generer()!;
@@ -91,7 +91,7 @@ public class SessionExerciceTests
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Rectangle);
 
-        ResultatValidation resultat = session.Valider(new ClasseRectangle { UneValeur = 3, Largeur = 2 }, 10, 7);
+        ResultatValidation resultat = session.Valider(new FormeRectangle { UneValeur = 3, Largeur = 2 }, 10, 7);
 
         Assert.True(resultat.PerimetreCorrect);
         Assert.False(resultat.SurfaceCorrect);
@@ -103,7 +103,7 @@ public class SessionExerciceTests
     public void LeDefiRapideDonneSonBonusPuisSArrete()
     {
         SessionExercice session = NouvelleSession();
-        ClasseCalcul defi = session.LancerDefiRapide();
+        FormeGeometrique defi = session.LancerDefiRapide();
 
         Assert.Equal(ModeExercice.DefiRapide, session.Mode);
         Assert.Equal(defi.Type, session.FormeChoisie);
@@ -118,8 +118,8 @@ public class SessionExerciceTests
     public void LeBonusDuDefiNeComptePasSiLEnfantChangeLesDimensions()
     {
         SessionExercice session = NouvelleSession();
-        ClasseCalcul defi = session.LancerDefiRapide();
-        ClasseCalcul facile = CatalogueFormes.Infos(defi.Type).Creer();
+        FormeGeometrique defi = session.LancerDefiRapide();
+        FormeGeometrique facile = CatalogueFormes.Infos(defi.Type).Creer();
         facile.Init(new Random(99));
         facile.UneValeur = defi.UneValeur + 1;
 
@@ -134,7 +134,7 @@ public class SessionExerciceTests
     {
         SessionExercice session = NouvelleSession();
         session.ChoisirForme(TypeForme.Cercle);
-        ClasseCalcul exercice = session.Generer()!;
+        FormeGeometrique exercice = session.Generer()!;
         session.UtiliserFormule();
 
         ResultatValidation resultat = RepondreJuste(session, exercice);
@@ -172,7 +172,7 @@ public class SessionExerciceTests
         }
 
         SessionExercice session = NouvelleSession(progression);
-        ClasseCalcul exercice = session.LancerAventure(Aventure.NombreMondes)!;
+        FormeGeometrique exercice = session.LancerAventure(Aventure.NombreMondes)!;
 
         ResultatValidation resultat = RepondreJuste(session, exercice);
 
@@ -190,7 +190,7 @@ public class SessionExerciceTests
     public void LAventurePasseAuMondeSuivantApresTroisReussites()
     {
         SessionExercice session = NouvelleSession();
-        ClasseCalcul exercice = session.LancerAventure(1)!;
+        FormeGeometrique exercice = session.LancerAventure(1)!;
 
         Assert.Equal(TypeForme.Carre, exercice.Type);
 
@@ -209,9 +209,9 @@ public class SessionExerciceTests
     public void ChangerLesDimensionsEnAventureNeDonnePasDEtoile()
     {
         SessionExercice session = NouvelleSession();
-        ClasseCalcul exercice = session.LancerAventure(1)!;
+        FormeGeometrique exercice = session.LancerAventure(1)!;
 
-        ResultatValidation resultat = RepondreJuste(session, new ClasseCarre { UneValeur = exercice.UneValeur + 1 });
+        ResultatValidation resultat = RepondreJuste(session, new FormeCarre { UneValeur = exercice.UneValeur + 1 });
 
         Assert.True(resultat.ToutCorrect);
         Assert.True(resultat.DimensionsModifiees);
@@ -233,7 +233,7 @@ public class SessionExerciceTests
         }
 
         SessionExercice session = NouvelleSession(progression);
-        ClasseCalcul exercice = session.LancerAventure(Aventure.NombreMondes)!;
+        FormeGeometrique exercice = session.LancerAventure(Aventure.NombreMondes)!;
         ResultatValidation? resultat = null;
 
         for (int i = 0; i < Aventure.ReussitesParMonde; i++)

@@ -13,7 +13,7 @@ namespace Geometrie
         private const int ErreursToleres = 3;
 
         private readonly JournalErreurs journal = new(JournalErreurs.FichierParDefaut);
-        private int erreursInterface;
+        private readonly FiltreErreurs filtre = new(ErreursToleres);
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -53,31 +53,39 @@ namespace Geometrie
 
         /// <summary>
         /// Dernier filet de sécurité : une erreur imprévue est notée dans un journal et l'enfant
-        /// voit un message simple au lieu d'une fermeture brutale de l'application.
+        /// voit un message simple au lieu d'une fermeture brutale de l'application. Le filtre empêche
+        /// d'empiler les messages quand l'erreur revient à chaque tick d'un minuteur.
         /// </summary>
         private void SurErreurInterface(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             journal.Ecrire(e.Exception);
             e.Handled = true;
-            erreursInterface++;
 
-            if (erreursInterface < ErreursToleres)
+            ReactionErreur reaction = filtre.Signaler();
+
+            if (reaction == ReactionErreur.Silence)
             {
-                MessageBox.Show(
-                    "Oups, Géo le robot a trébuché ! Tu peux continuer à jouer.\nSi ça recommence, demande de l'aide à un adulte.",
-                    "Petit souci",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
                 return;
             }
 
             // La progression est enregistrée après chaque réponse : fermer ne fait rien perdre.
-            MessageBox.Show(
-                "Géo le robot a trébuché plusieurs fois et doit se reposer. L'application va se fermer.\nTa progression est déjà enregistrée.",
-                "Petit souci",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            Shutdown(1);
+            string texte = reaction == ReactionErreur.Prevenir
+                ? "Oups, Géo le robot a trébuché ! Tu peux continuer à jouer.\nSi ça recommence, demande de l'aide à un adulte."
+                : "Géo le robot a trébuché plusieurs fois et doit se reposer. L'application va se fermer.\nTa progression est déjà enregistrée.";
+
+            try
+            {
+                MessageBox.Show(texte, "Petit souci", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                filtre.MessageFerme();
+            }
+
+            if (reaction == ReactionErreur.Fermer)
+            {
+                Shutdown(1);
+            }
         }
     }
 }
