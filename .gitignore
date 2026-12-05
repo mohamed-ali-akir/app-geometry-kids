@@ -7,3 +7,6 @@ obj/
 *.cache
 TestResults/
 *.tmp
+
+# Site assemblé en local pour la démo (docs/DEPLOIEMENT_DEMO.md)
+site/
