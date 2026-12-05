@@ -21,11 +21,12 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 ## Structure de la solution
 
 - `Geometrie.slnx` : solution Visual Studio.
-- `src/Geometrie.App/` : application WPF (`App`, `MainWindow`, `ModeAventureWindow`, `MiniJeuSnakeWindow`, `Couleurs`, `Ecran`).
+- `src/Geometrie.App/` : application WPF (`App`, `MainWindow`, `ServicesFenetrePrincipale`, `ModeAventureWindow`, `MiniJeuSnakeWindow`, `Couleurs`, `Ecran`).
 - `src/Geometrie.Core/` : bibliothèque métier.
   - `FormeGeometrique` et ses classes filles : les formes. La classe mère déclare `Perimetre()` et `Surface()`, que chaque forme redéfinit, et donne une version de `Init()` et `Valider()` que les formes complètent quand elles en ont besoin (rectangle, triangle, ellipse) : l'interface n'a plus besoin de savoir de quelle forme il s'agit pour calculer.
-  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois pour le Core. L'interface recopie encore les libellés et icônes des boutons de forme (`MainWindow.xaml`), le nom du badge « Petit filou » dans les messages du mini-jeu et les « 3 étoiles » de la carte d'aventure.
-  - `ModeAventureViewModel` et `CommandeSimple` : ViewModel de la carte du Mode Aventure et commande liée aux boutons (premier écran passé en MVVM, voir plus bas).
+  - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois pour le Core. L'interface recopie encore le nom du badge « Petit filou » dans les messages du mini-jeu et les « 3 étoiles » de la carte d'aventure.
+  - `FenetrePrincipaleViewModel` (avec `ChoixFormeViewModel`, `BadgeViewModel`, `ChampSaisie`, `PaletteResultat` et `IServicesFenetrePrincipale`) : ViewModel de la fenêtre principale.
+  - `ModeAventureViewModel` et `CommandeSimple` : ViewModel de la carte du Mode Aventure et commande liée aux boutons (voir plus bas).
   - `FiltreErreurs` : décide s'il faut prévenir l'enfant, fermer l'application ou ne rien montrer quand une erreur imprévue arrive (pas de message empilé).
   - `SessionExercice` : déroulement d'une séance (exercice en cours, défi rapide, Mode Aventure, indice).
   - `Progression` : score, XP, niveaux, badges et étoiles.
@@ -36,17 +37,24 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
   - `JournalErreurs` : journal des erreurs imprévues, de taille bornée.
 - `tests/Geometrie.Core.Tests/` : tests automatisés du Core.
 
-## Interface : MVVM commencé, le reste en code-behind
+## Interface : MVVM, sauf le Snake
 
 Le Mode Aventure est le premier écran passé en MVVM, parce que c'est le plus simple : une carte de cinq mondes qui ne change pas pendant que la fenêtre est ouverte. `ModeAventureViewModel` (dans `Geometrie.Core`, donc testé sous Linux comme le reste) décide quels mondes sont ouverts, avec quels textes et quel nom pour un lecteur d'écran ; `ModeAventureWindow.xaml` les affiche avec un `ItemsControl` et des liaisons, et chaque bouton `Jouer` est lié à une commande (`CommandeSimple`) qui est désactivée tant que le monde est verrouillé. Le code-behind de la fenêtre ne fait plus que la fermer. Pas de `INotifyPropertyChanged` : rien ne change après l'ouverture, en ajouter serait du code inutile.
 
-`MainWindow` et `MiniJeuSnakeWindow` restent en code-behind, volontairement pour l'instant :
+La fenêtre principale suit le même modèle, avec `INotifyPropertyChanged` cette fois, parce que tout change pendant la séance. `FenetrePrincipaleViewModel` (dans `Geometrie.Core`, testé sous Linux) porte :
 
-- `MainWindow` (780 lignes) mélange saisie, dessin sur `Canvas` et état de la séance : la migrer demande de découper le dessin et la mascotte, ce qui est un chantier à part ;
-- le dessin des formes et du Snake se fait en créant des éléments sur un `Canvas`, ce qui se prête mal aux liaisons de données sans écrire de contrôles personnalisés ;
-- l'essentiel de la logique est déjà testable : tout ce qui décide d'un résultat (formules, correction, score, badges, aventure, règles du Snake, messages, échelle du dessin, sauvegarde, journal) est dans `Geometrie.Core`.
+- les douze zones de saisie (une propriété de texte chacune, liée avec `UpdateSourceTrigger=PropertyChanged` pour que la touche Entrée valide aussi ce qui vient d'être tapé) ;
+- les textes affichés (résultat avec ses couleurs, mascotte, dimensions, score, niveau, XP, série, record) et les cinq indicateurs de forme qui montrent ou cachent les champs de dimensions ;
+- les neuf commandes des boutons (`CommandeSimple`), dont la logique est celle de l'ancien code-behind, texte pour texte ;
+- la liste des cinq boutons de forme (`ChoixFormeViewModel`, dont le nom accessible annonce « forme choisie ») et celle des badges (`BadgeViewModel`), affichées avec des `ItemsControl` et des déclencheurs de style.
 
-Limite : le XAML et le code-behind n'ont pas de test automatique (les liaisons se vérifient en lançant l'application sous Windows). La suite logique est de migrer `MainWindow` par morceaux, en suivant le modèle de la carte d'aventure.
+Tout ce qui touche WPF passe par `IServicesFenetrePrincipale` (confirmer, ouvrir la carte d'aventure ou le mini-jeu, fermer), implémentée dans `ServicesFenetrePrincipale` côté application et remplacée par une version factice dans les tests. Deux événements parlent à la fenêtre : `ResultatAffiche` (animer et annoncer le résultat à un lecteur d'écran, même si le texte est identique) et `FocusDemande` (remettre le curseur dans la zone refusée).
+
+Il reste dans le code-behind de `MainWindow` ce qui n'a pas de sens ailleurs : dessiner la forme sur le `Canvas` à l'échelle de sa taille réelle (et la redessiner quand la fenêtre change de taille), l'animation et l'annonce du résultat, le focus. La forme à dessiner est exposée par le ViewModel (`FormeDessinee`), la fenêtre la dessine.
+
+`MiniJeuSnakeWindow` reste en code-behind : son dessin se fait en créant des éléments sur un `Canvas` à chaque tick d'un minuteur, ce qui se prête mal aux liaisons de données sans écrire de contrôles personnalisés. Ses règles sont déjà dans `JeuSnake`, testées.
+
+Limite : le XAML et le code-behind n'ont pas de test automatique (les liaisons se vérifient en lançant l'application sous Windows). Une liaison mal orthographiée ne fait pas échouer la compilation : elle s'affiche seulement dans la fenêtre « Sortie » de Visual Studio.
 
 ### Noms des propriétés des formes
 

@@ -1,0 +1,55 @@
+name: Démo (GitHub Pages)
+
+# Publie la page de présentation de docs/demo/ sur GitHub Pages.
+# Inactif par défaut : le job ne tourne que si la variable de dépôt DEMO_PAGES_ACTIVE vaut « true »
+# (Settings → Secrets and variables → Actions → Variables). Aucun secret n'est nécessaire.
+# Voir docs/DEPLOIEMENT_DEMO.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/demo/**'
+      - 'docs/fenetre-principale.png'
+      - '.github/workflows/demo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois, sans interrompre celui qui est en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publication:
+    if: ${{ vars.DEMO_PAGES_ACTIVE == 'true' }}
+    runs-on: ubuntu-latest
+    # Droits propres à ce job : lire le dépôt, publier sur Pages, obtenir le jeton OIDC de déploiement.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Assemblage du site
+        run: |
+          mkdir site
+          cp -r docs/demo/. site/
+          cp docs/fenetre-principale.png site/
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - id: deploiement
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

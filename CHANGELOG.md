@@ -3,6 +3,16 @@
 Les changements notables du projet sont consignés ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [Non publié]
+
+### Ajouté
+- Page de présentation de l'application (`docs/demo/`), publiable sur GitHub Pages par le workflow `demo.yml` (inactif tant que la variable de dépôt `DEMO_PAGES_ACTIVE` n'est pas à `true`) ; guide pas à pas dans `docs/DEPLOIEMENT_DEMO.md`.
+- Tests xUnit du ViewModel de la fenêtre principale (saisies, commandes, messages, confirmations, mini-jeu, sauvegarde abîmée).
+
+### Modifié
+- La fenêtre principale passe en MVVM, comme le Mode Aventure : `FenetrePrincipaleViewModel` (dans le Core) porte les saisies, les textes et les commandes des boutons, la fenêtre ne garde que le dessin sur le `Canvas`, l'animation du résultat et le focus. Mêmes textes, même accessibilité, même comportement.
+- Une release publiée à partir d'un tag reprend les notes de la section correspondante de ce journal (notes générées par GitHub si la section manque).
+
 ## [1.0.0] - 2026-12-05
 
 Première version publiée : application WPF (.NET 10) pour apprendre les aires et périmètres.
