@@ -52,14 +52,41 @@ jobs:
           name: geometrie-win-x64
           path: Geometrie-*-win-x64.zip
 
+      # Les notes de la release sont celles de la section du CHANGELOG qui porte la version du tag (v1.2.0 → [1.2.0]).
+      # Sans cette section, GitHub génère les notes lui-même.
+      - name: Notes de version (extrait du CHANGELOG)
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $version = [regex]::Escape($env:REF_NAME.TrimStart('v'))
+          $lignes = @(Get-Content CHANGELOG.md -Encoding utf8)
+          $debut = -1
+          for ($i = 0; $i -lt $lignes.Count; $i++) {
+            if ($lignes[$i] -match "^## \[$version\]") { $debut = $i; break }
+          }
+          if ($debut -lt 0) {
+            Write-Host "Pas de section pour $env:REF_NAME dans CHANGELOG.md : notes générées par GitHub."
+            exit 0
+          }
+          $fin = $lignes.Count
+          for ($i = $debut + 1; $i -lt $lignes.Count; $i++) {
+            if ($lignes[$i] -match '^## \[') { $fin = $i; break }
+          }
+          if ($fin -le $debut + 1) { exit 0 }
+          $lignes[($debut + 1)..($fin - 1)] | Set-Content notes.md -Encoding utf8
+
       - name: Release GitHub
         if: github.ref_type == 'tag'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           REF_NAME: ${{ github.ref_name }}
-        run: >-
-          gh release create "$env:REF_NAME" "Geometrie-$env:REF_NAME-win-x64.zip"
-          --repo "$env:GITHUB_REPOSITORY"
-          --title "$env:REF_NAME"
-          --generate-notes
+        run: |
+          $notes = if (Test-Path notes.md) { @('--notes-file', 'notes.md') } else { @('--generate-notes') }
+          gh release create "$env:REF_NAME" "Geometrie-$env:REF_NAME-win-x64.zip" `
+            --repo "$env:GITHUB_REPOSITORY" `
+            --title "$env:REF_NAME" `
+            @notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
