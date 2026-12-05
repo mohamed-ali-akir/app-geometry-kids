@@ -31,6 +31,8 @@ public sealed class FenetrePrincipaleViewModelTests : IDisposable
         Assert.Equal("⭐ Score : 0", vm.ScoreTexte);
         Assert.Equal("🧠 Niveau : 1", vm.NiveauTexte);
         Assert.Equal("XP : 0 / 100", vm.XpTexte);
+        Assert.Equal(100.0, vm.XpMax);
+        Assert.Equal(0.0, vm.XpValeur);
         Assert.Equal("🔥 Série : 0", vm.SerieTexte);
         Assert.Equal("🏆 Record : 0", vm.RecordTexte);
         Assert.Equal(string.Empty, vm.DimensionsTexte);

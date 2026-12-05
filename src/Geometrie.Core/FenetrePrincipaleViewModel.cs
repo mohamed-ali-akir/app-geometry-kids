@@ -240,6 +240,8 @@ public sealed class FenetrePrincipaleViewModel : INotifyPropertyChanged
 
     public string XpTexte => $"XP : {Progression.XP} / {Progression.XpParNiveau}";
 
+    // XpParNiveau est une constante, mais la barre d'XP lie cette propriété depuis le XAML : elle doit rester d'instance.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Lié depuis le XAML")]
     public double XpMax => Progression.XpParNiveau;
 
     public double XpValeur => Progression.XP;
