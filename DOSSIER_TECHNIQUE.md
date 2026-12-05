@@ -25,6 +25,8 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
 - `src/Geometrie.Core/` : bibliothèque métier.
   - `FormeGeometrique` et ses classes filles : les formes. La classe mère déclare `Perimetre()` et `Surface()`, que chaque forme redéfinit, et donne une version de `Init()` et `Valider()` que les formes complètent quand elles en ont besoin (rectangle, triangle, ellipse) : l'interface n'a plus besoin de savoir de quelle forme il s'agit pour calculer.
   - `CatalogueFormes`, `CatalogueBadges`, `Aventure` : noms, formules, conseils, badges et mondes, définis une seule fois pour le Core. L'interface recopie encore les libellés et icônes des boutons de forme (`MainWindow.xaml`), le nom du badge « Petit filou » dans les messages du mini-jeu et les « 3 étoiles » de la carte d'aventure.
+  - `ModeAventureViewModel` et `CommandeSimple` : ViewModel de la carte du Mode Aventure et commande liée aux boutons (premier écran passé en MVVM, voir plus bas).
+  - `FiltreErreurs` : décide s'il faut prévenir l'enfant, fermer l'application ou ne rien montrer quand une erreur imprévue arrive (pas de message empilé).
   - `SessionExercice` : déroulement d'une séance (exercice en cours, défi rapide, Mode Aventure, indice).
   - `Progression` : score, XP, niveaux, badges et étoiles.
   - `DepotProgression` : lecture et écriture de la sauvegarde.
@@ -34,15 +36,17 @@ L'enfant choisit une forme, génère un exercice ou saisit ses propres dimension
   - `JournalErreurs` : journal des erreurs imprévues, de taille bornée.
 - `tests/Geometrie.Core.Tests/` : tests automatisés du Core.
 
-## Interface : code-behind plutôt que MVVM
+## Interface : MVVM commencé, le reste en code-behind
 
-Les fenêtres WPF sont écrites en code-behind : chaque bouton a un gestionnaire d'événement dans `MainWindow.xaml.cs`, qui lit les champs, appelle le Core et affiche le résultat. Je n'ai pas utilisé le modèle MVVM (ViewModel, commandes, liaisons de données), et c'est un choix assumé :
+Le Mode Aventure est le premier écran passé en MVVM, parce que c'est le plus simple : une carte de cinq mondes qui ne change pas pendant que la fenêtre est ouverte. `ModeAventureViewModel` (dans `Geometrie.Core`, donc testé sous Linux comme le reste) décide quels mondes sont ouverts, avec quels textes et quel nom pour un lecteur d'écran ; `ModeAventureWindow.xaml` les affiche avec un `ItemsControl` et des liaisons, et chaque bouton `Jouer` est lié à une commande (`CommandeSimple`) qui est désactivée tant que le monde est verrouillé. Le code-behind de la fenêtre ne fait plus que la fermer. Pas de `INotifyPropertyChanged` : rien ne change après l'ouverture, en ajouter serait du code inutile.
 
-- l'application n'a qu'un écran principal et deux petites fenêtres : MVVM ajouterait des ViewModels, des commandes `ICommand` et des notifications `INotifyPropertyChanged` pour très peu d'écrans ;
+`MainWindow` et `MiniJeuSnakeWindow` restent en code-behind, volontairement pour l'instant :
+
+- `MainWindow` (780 lignes) mélange saisie, dessin sur `Canvas` et état de la séance : la migrer demande de découper le dessin et la mascotte, ce qui est un chantier à part ;
 - le dessin des formes et du Snake se fait en créant des éléments sur un `Canvas`, ce qui se prête mal aux liaisons de données sans écrire de contrôles personnalisés ;
-- l'intérêt principal de MVVM, tester la logique sans l'interface, est déjà obtenu autrement : tout ce qui décide d'un résultat (formules, correction, score, badges, aventure, règles du Snake, messages, échelle du dessin, sauvegarde, journal) est dans `Geometrie.Core` et couvert par les tests.
+- l'essentiel de la logique est déjà testable : tout ce qui décide d'un résultat (formules, correction, score, badges, aventure, règles du Snake, messages, échelle du dessin, sauvegarde, journal) est dans `Geometrie.Core`.
 
-Limite : le code-behind lui-même n'a pas de test automatique, il se vérifie en lançant l'application. Si l'application grandissait (plusieurs écrans, réglages, profils d'élèves), passer à MVVM serait la suite logique.
+Limite : le XAML et le code-behind n'ont pas de test automatique (les liaisons se vérifient en lançant l'application sous Windows). La suite logique est de migrer `MainWindow` par morceaux, en suivant le modèle de la carte d'aventure.
 
 ### Noms des propriétés des formes
 
