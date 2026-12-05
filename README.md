@@ -34,6 +34,15 @@ L'application corrige, affiche la formule et récompense la progression.
 | Sauvegarde | `System.Text.Json` | inclus dans .NET 10 |
 | CI | GitHub Actions | Windows (compilation, format, tests, couverture) et Linux (tests du Core) |
 
+## Télécharger
+
+Pas besoin d'installer .NET : un exécutable Windows autonome est publié dans les [releases](https://github.com/mohamed-ali-akir/app-geometry-kids/releases).
+
+1. Ouvre la dernière release et télécharge l'archive `Geometrie-v…-win-x64.zip` (rubrique « Assets »).
+2. Décompresse-la, puis lance `Geometrie.exe`.
+
+L'exécutable n'est pas signé : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Clique sur « Informations complémentaires », puis sur « Exécuter quand même ». Les versions sont listées dans le [journal des modifications](CHANGELOG.md).
+
 ## Lancer le projet
 
 Prérequis : Windows et le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (la version exacte est fixée dans `global.json`).
